@@ -9,7 +9,7 @@ Sur Debian ou Ubuntu, installer Node.js 18 ou plus récent, npm, Pandoc, XeLaTeX
 ```sh
 sudo apt update
 sudo apt install nodejs npm pandoc latexmk texlive-xetex texlive-latex-extra \
-  texlive-lang-french texlive-pictures lmodern fonts-ebgaramond
+  texlive-lang-french texlive-pictures texlive-fonts-recommended lmodern fonts-ebgaramond
 npm ci
 npm run build:all
 ```
