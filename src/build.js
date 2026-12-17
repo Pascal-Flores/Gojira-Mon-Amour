@@ -45,7 +45,7 @@ function build(target) {
   compile(base + '.tex')
   numberPassages(graph, readFileSync(base + '.aux', 'utf8'))
   writeGraph()
-  console.log(`Livre A5 → ${base}.pdf`)
+  console.log(`Livre de poche (110 × 180 mm) → ${base}.pdf`)
   if (target === 'booklet') {
     compile(`latex/${name}-livret.tex`)
     console.log(`Livret A4 → ${base}-livret.pdf`)

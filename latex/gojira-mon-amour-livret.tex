@@ -1,5 +1,23 @@
 \documentclass[a4paper,landscape]{article}
 \usepackage{pdfpages}
+\usepackage{tikz}
+
+% La double page de 220 × 180 mm est centrée sur la feuille.
+% Garder les traits de coupe et les repères de pli hors du format fini.
+\AddToHook{shipout/foreground}{%
+  \begin{tikzpicture}[remember picture,overlay,shift={(current page.center)},
+                      x=1mm,y=1mm,line width=.3pt]
+    \foreach \sy in {-1,1} {
+      \draw[densely dashed] (0,92*\sy) -- (0,98*\sy);
+      \foreach \sx in {-1,1} {
+        \draw (112*\sx,90*\sy) -- (118*\sx,90*\sy);
+        \draw (110*\sx,92*\sy) -- (110*\sx,98*\sy);
+      }
+    }
+  \end{tikzpicture}%
+}
+
 \begin{document}
-\includepdf[pages=-,nup=2x1,booklet]{dist/gojira-mon-amour.pdf}
+% Sans noautoscale, pdfpages agrandirait les pages pour remplir l’A4.
+\includepdf[pages=-,nup=2x1,booklet,noautoscale]{dist/gojira-mon-amour.pdf}
 \end{document}
