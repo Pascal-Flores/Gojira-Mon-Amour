@@ -68,7 +68,7 @@
 \newcounter{passage}
 \MakePerPage{passage}
 \renewcommand{\thepassage}{%
-  \ifnum0\theperpage<100 0\fi\ifnum0\theperpage<10 0\fi\number0\theperpage-%
+  p\ifnum0\theperpage<100 0\fi\ifnum0\theperpage<10 0\fi\number0\theperpage-§%
   \ifnum\value{passage}<10 0\fi\arabic{passage}%
 }
 
@@ -83,7 +83,7 @@
 \newenvironment{blocpassage}[1]{%
   \par\Needspace{3\baselineskip}%
   \begin{tcolorbox}[blanker,breakable,boxsep=0pt,
-    grow to left by=-5mm,left=3.5mm,right=0pt,top=0pt,bottom=0pt,
+    grow to left by=-7mm,left=3.5mm,right=0pt,top=0pt,bottom=0pt,
     before skip=5mm,after skip=0pt,
     borderline west={.55pt}{0pt}{black},colupper=black,
     before upper={%
@@ -92,7 +92,7 @@
     },
     overlay unbroken and first={
       \node[anchor=base east,inner sep=0pt,outer sep=0pt]
-        at ([xshift=-2.5mm,yshift=-.7\baselineskip]frame.north west)
+        at ([xshift=-2.2mm,yshift=-.7\baselineskip]frame.north west)
         {\identifiant{#1}};
     }]%
   \ignorespaces

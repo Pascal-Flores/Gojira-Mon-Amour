@@ -47,7 +47,7 @@ Ajouter ensuite un renvoi `[[bouquet]]` dans l’ouverture. Choisir un identifia
 
 Le livre est composé en EB Garamond, en noir sur blanc. Un filet vertical délimite chaque passage, choix compris. Son numéro apparaît à gauche de la première ligne, sur les pages paires comme sur les pages impaires.
 
-Le format **XXX-YY** indique la page du livre A5 et le rang du passage sur cette page. Par exemple, **012-03** désigne le troisième passage qui commence à la page 12. Si le texte se poursuit à la page 13, le filet continue sans répéter le numéro. Le premier nouveau passage de cette page porte le numéro **013-01**.
+Le format **pxxx-§yy** indique la page du livre A5 et le rang du passage sur cette page. Par exemple, **p012-§03** désigne le troisième passage qui commence à la page 12. Si le texte se poursuit à la page 13, le filet continue sans répéter le numéro. Le premier nouveau passage de cette page porte le numéro **p013-§01**.
 
 LaTeX recalcule les numéros et les liens cliquables après chaque changement de pagination. Le livret A4 conserve les repères du livre A5. Dans `dist/graph.json`, le champ `number` vaut `null` avant la composition du PDF et contient ensuite le numéro imprimé.
 

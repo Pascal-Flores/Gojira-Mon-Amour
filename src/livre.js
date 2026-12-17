@@ -111,9 +111,9 @@ export function numberPassages(graph, aux) {
     if (!label) throw new Error(`${node.file} — identifiant absent du PDF`)
     rank = label.page === previousPage ? rank + 1 : 1
     previousPage = label.page
-    const expected = label.page.padStart(3, '0') + '-' + String(rank).padStart(2, '0')
-    if (expected !== label.number || expected.length !== 6) {
-      throw new Error(`${node.file} — numéro incorrect (${label.number}, attendu ${expected} au format XXX-YY)`)
+    const expected = 'p' + label.page.padStart(3, '0') + '-§' + String(rank).padStart(2, '0')
+    if (expected !== label.number || !/^p\d{3}-§\d{2}$/.test(expected)) {
+      throw new Error(`${node.file} — numéro incorrect (${label.number}, attendu ${expected} au format pxxx-§yy)`)
     }
     node.number = label.number
   }

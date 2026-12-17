@@ -60,21 +60,21 @@ test('les numéros imprimés suivent les pages après recomposition', t => {
   const { graph } = fixture(t).build()
   assert.ok(graph.nodes.every(node => node.number === null))
   numberPassages(graph, String.raw`
-\newlabel{p:debut}{{003-01}{3}{Titre}{passage.debut}{}}
-\newlabel{p:milieu}{{003-02}{3}{Titre}{passage.milieu}{}}
-\newlabel{p:fin}{{014-01}{14}{Titre}{passage.fin}{}}`)
-  assert.deepEqual(graph.nodes.map(node => node.number), ['003-01', '003-02', '014-01'])
+\newlabel{p:debut}{{p003-§01}{3}{Titre}{passage.debut}{}}
+\newlabel{p:milieu}{{p003-§02}{3}{Titre}{passage.milieu}{}}
+\newlabel{p:fin}{{p014-§01}{14}{Titre}{passage.fin}{}}`)
+  assert.deepEqual(graph.nodes.map(node => node.number), ['p003-§01', 'p003-§02', 'p014-§01'])
   numberPassages(graph, String.raw`
-\newlabel{p:debut}{{003-01}{3}{}{}{}}
-\newlabel{p:milieu}{{004-01}{4}{}{}{}}
-\newlabel{p:fin}{{105-01}{105}{}{}{}}`)
-  assert.deepEqual(graph.nodes.map(node => node.number), ['003-01', '004-01', '105-01'])
+\newlabel{p:debut}{{p003-§01}{3}{}{}{}}
+\newlabel{p:milieu}{{p004-§01}{4}{}{}{}}
+\newlabel{p:fin}{{p105-§01}{105}{}{}{}}`)
+  assert.deepEqual(graph.nodes.map(node => node.number), ['p003-§01', 'p004-§01', 'p105-§01'])
 })
 
 test('la compilation rejette les étiquettes absentes ou décalées', t => {
   const { graph } = fixture(t).build()
   assert.throws(() => numberPassages(graph, ''), /absent du PDF/)
-  for (const text of ['3', '3-1', '003-02', '002-01']) {
+  for (const text of ['3', '3-1', '003-01', 'p003-01', '003-§01', 'p003-§02', 'p002-§01']) {
     assert.throws(() => numberPassages(graph, `\\newlabel{p:debut}{{${text}}{3}{}{}{}}`), /numéro incorrect/)
   }
 })

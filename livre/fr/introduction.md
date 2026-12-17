@@ -1,8 +1,8 @@
 # Comment lire ce livre
 
-Commencez au [[ouverture]]. Les trois premiers chiffres indiquent la page.
-Les deux derniers donnent le rang du paragraphe parmi ceux qui commencent
-sur cette page. Dans le PDF, cliquez sur le renvoi pour y aller directement.
+Commencez au [[ouverture]]. Les chiffres après le **p** indiquent la page.
+Ceux qui suivent le **§** donnent le rang du paragraphe parmi ceux
+qui commencent sur cette page. Dans le PDF, cliquez sur le renvoi pour y aller directement.
 
 ## Les tests d’amour
 
