@@ -1,0 +1,19 @@
+title: Gojira mon amour
+lang: fr-FR
+documentclass: article
+classoption: twoside
+papersize: a5
+fontsize: 12pt
+geometry:
+  - inner=20mm
+  - outer=16mm
+  - top=19mm
+  - bottom=21mm
+  - footskip=11mm
+start: ouverture
+acts:
+  - acte-1
+  - acte-2
+  - acte-3
+# Décommenter pour mélanger les paragraphes à l'intérieur de chaque acte.
+# seed: premiere-edition

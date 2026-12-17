@@ -1,0 +1,22 @@
+{
+  "name": "gojira-mon-amour",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "check": "node src/build.js check",
+    "graph": "node src/build.js graph",
+    "build:md": "node src/build.js md",
+    "build:tex": "node src/build.js tex",
+    "build:pdf": "node src/build.js pdf",
+    "build:booklet": "node src/build.js booklet",
+    "build:all": "npm run build:booklet",
+    "build": "npm run build:pdf",
+    "test": "node --test",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\""
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.1"
+  }
+}

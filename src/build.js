@@ -1,0 +1,57 @@
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { parse } from 'node:path'
+import { assemble } from './livre.js'
+
+const name = 'gojira-mon-amour'
+const source = 'livre/fr'
+
+function run(program, args) {
+  try {
+    execFileSync(program, args, { stdio: 'inherit' })
+  } catch (error) {
+    if (error.code === 'ENOENT') throw new Error(`${program} introuvable. Voir les prérequis du README.`)
+    throw error
+  }
+}
+
+function compile(file) {
+  run('latexmk', ['-xelatex', '-silent', '-interaction=nonstopmode', '-halt-on-error', '-file-line-error',
+    '-outdir=dist', file])
+  const log = readFileSync(`dist/${parse(file).name}.log`, 'utf8')
+  if (/undefined references|multiply defined|Missing character:/.test(log))
+    throw new Error(`${file} — référence non résolue, étiquette en double ou caractère manquant`)
+}
+
+function build(target) {
+  const { graph, markdown } = assemble(source)
+  console.log(`${graph.nodes.length} paragraphes, ${graph.edges.length} liens entre paragraphes.`)
+  if (graph.unreachable.length) console.warn('Paragraphes inaccessibles :', graph.unreachable.join(', '))
+  if (target === 'check') return
+
+  mkdirSync('dist', { recursive: true })
+  writeFileSync('dist/graph.json', JSON.stringify(graph, null, 2) + '\n')
+  if (target === 'graph') return
+
+  const base = `dist/${name}`
+  writeFileSync(base + '.md', markdown)
+  if (target === 'md') return
+
+  run('pandoc', [base + '.md', '--from=markdown+raw_attribute', '--to=latex', '--standalone',
+    '--include-in-header=latex/livre.tex', '-o', base + '.tex'])
+  if (target === 'tex') return
+
+  compile(base + '.tex')
+  console.log(`Livre A5 → ${base}.pdf`)
+  if (target === 'booklet') {
+    compile(`latex/${name}-livret.tex`)
+    console.log(`Livret A4 → ${base}-livret.pdf`)
+  }
+}
+
+try {
+  build(process.argv[2] ?? 'pdf')
+} catch (error) {
+  console.error(error.message)
+  process.exitCode = 1
+}
