@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { parse } from 'node:path'
-import { assemble } from './livre.js'
+import { assemble, numberPassages } from './livre.js'
 
 const name = 'gojira-mon-amour'
 const source = 'livre/fr'
@@ -30,7 +30,8 @@ function build(target) {
   if (target === 'check') return
 
   mkdirSync('dist', { recursive: true })
-  writeFileSync('dist/graph.json', JSON.stringify(graph, null, 2) + '\n')
+  const writeGraph = () => writeFileSync('dist/graph.json', JSON.stringify(graph, null, 2) + '\n')
+  writeGraph()
   if (target === 'graph') return
 
   const base = `dist/${name}`
@@ -42,6 +43,8 @@ function build(target) {
   if (target === 'tex') return
 
   compile(base + '.tex')
+  numberPassages(graph, readFileSync(base + '.aux', 'utf8'))
+  writeGraph()
   console.log(`Livre A5 → ${base}.pdf`)
   if (target === 'booklet') {
     compile(`latex/${name}-livret.tex`)

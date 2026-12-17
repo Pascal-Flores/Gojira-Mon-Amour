@@ -2,42 +2,39 @@
 \usepackage{fontspec,needspace,tikz}
 \usepackage{fancyhdr}
 \usepackage{titlesec}
-\setsansfont{Latin Modern Sans}
-\IfFontExistsTF{EBGaramond12-Regular}
-  {\setmainfont{EBGaramond12-Regular}[
-    ItalicFont=EBGaramond12-Italic,
-    % La graisse 12 Bold fournie par certaines distributions omet l’apostrophe.
-    BoldFont=EBGaramond12-Regular, BoldFeatures={FakeBold=2},
-    BoldItalicFont=EBGaramond12-Italic, BoldItalicFeatures={FakeBold=2},
-    Scale=1.07,
-    Numbers=Lining]}
-  {\setmainfont{Latin Modern Roman}}
-\definecolor{encre}{HTML}{1E2C3B}
-\definecolor{carmin}{HTML}{A0263C}
+\usepackage[skins,breakable]{tcolorbox}
+\usepackage{perpage}
+\setmainfont{EBGaramond12-Regular}[
+  ItalicFont=EBGaramond12-Italic,
+  % La graisse 12 Bold fournie par certaines distributions omet l’apostrophe.
+  BoldFont=EBGaramond12-Regular, BoldFeatures={FakeBold=2},
+  BoldItalicFont=EBGaramond12-Italic, BoldItalicFeatures={FakeBold=2},
+  Scale=1.07, Numbers={Lining,Monospaced}]
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0pt}
-\fancyfoot[LE,RO]{\color{encre}\thepage}
+\fancyfoot[LE,RO]{\thepage}
 \raggedbottom
+\hyphenpenalty=420
 \clubpenalty=10000
 \widowpenalty=10000
-\titleformat{\section}{\color{encre}\LARGE\itshape}{}{0pt}{}
-\titleformat{\subsection}{\color{carmin}\large\bfseries}{}{0pt}{}
+\titleformat{\section}{\LARGE\itshape}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries}{}{0pt}{}
 
 % Fleur incomplète au-dessus de l'eau, sans fichier image à installer.
 \newcommand{\fleur}{%
   \begin{tikzpicture}[x=1mm,y=1mm]
     \foreach \angle in {10,32,...,296}{
-      \fill[carmin,rotate=\angle] (0,3)
+      \fill[rotate=\angle] (0,3)
         .. controls (-1.8,6) and (-2.4,14) .. (0,14)
         .. controls (2.4,14) and (1.8,6) .. cycle;
     }
-    \fill[carmin] (0,0) circle (2.5);
-    \fill[carmin,shift={(11,-9)},rotate=-112] (0,0)
+    \fill (0,0) circle (2.5);
+    \fill[shift={(11,-9)},rotate=-112] (0,0)
       .. controls (-1.8,3) and (-2.4,11) .. (0,11)
       .. controls (2.4,11) and (1.8,3) .. cycle;
     \foreach \y/\w in {-17/26,-19/19,-21/11,-23/6}{
-      \draw[encre,line width=.45pt] (-\w,\y) -- (\w,\y);
+      \draw[line width=.45pt] (-\w,\y) -- (\w,\y);
     }
   \end{tikzpicture}%
 }
@@ -47,9 +44,9 @@
   \thispagestyle{empty}
   \begingroup\centering
     \vspace*{18mm}
-    {\sffamily\small\color{carmin}\addfontfeatures{LetterSpace=13}LIVRE-JEU\par}
+    {\small\addfontfeatures{LetterSpace=13}LIVRE-JEU\par}
     \vspace{9mm}
-    {\fontsize{36}{40}\selectfont\itshape\color{encre}\@title\par}
+    {\fontsize{36}{40}\selectfont\itshape\@title\par}
     \vfill
     \fleur\par
     \vfill
@@ -58,27 +55,46 @@
   \endgroup
   \clearpage
 }
-\makeatother
-
 \newcommand{\acte}[1]{%
   \clearpage
   \pdfbookmark[1]{Acte \MakeUppercase{\romannumeral #1}}{acte-#1}%
-  \begingroup\centering
-    \vspace*{5mm}
-    {\huge\itshape\color{encre}Acte \MakeUppercase{\romannumeral #1}\par}
-    \vspace{4mm}
-  \endgroup
+  \fancyhead[L]{\small\itshape\@title}%
+  \fancyhead[R]{\footnotesize\addfontfeatures{LetterSpace=9}ACTE \MakeUppercase{\romannumeral #1}}%
+}
+\makeatother
+
+% perpage relève la page réelle du début du passage lors de la sortie PDF.
+% La première passe ne connaît pas encore cette page.
+\newcounter{passage}
+\MakePerPage{passage}
+\renewcommand{\thepassage}{%
+  \ifnum0\theperpage<100 0\fi\ifnum0\theperpage<10 0\fi\number0\theperpage-%
+  \ifnum\value{passage}<10 0\fi\arabic{passage}%
 }
 
-\newcounter{passage}
-\newcommand{\passage}[1]{%
-  \par\addvspace{1.4\baselineskip}%
-  \Needspace{5\baselineskip}%
+\newcommand{\identifiant}[1]{%
+  % L’ancre PDF reste unique même quand le compteur revient à 1.
+  \def\theHpassage{#1}%
   \refstepcounter{passage}\label{p:#1}%
-  {\centering\large\color{carmin}%
-    \rule[.3em]{8mm}{.4pt}\enspace\S\,\thepassage\enspace\rule[.3em]{8mm}{.4pt}\par}%
-  \nobreak
+  \small\bfseries\thepassage
 }
-\newcommand{\renvoi}[1]{%
-  \hyperref[p:#1]{\mbox{\color{carmin}\S\,\ref*{p:#1}\,{\small(p.\,\pageref*{p:#1})}}}%
-}
+
+% Le filet suit le texte sur chaque page. Seul le premier fragment porte le numéro.
+\newenvironment{blocpassage}[1]{%
+  \par\Needspace{3\baselineskip}%
+  \begin{tcolorbox}[blanker,breakable,boxsep=0pt,
+    grow to left by=-5mm,left=3.5mm,right=0pt,top=0pt,bottom=0pt,
+    before skip=5mm,after skip=0pt,
+    borderline west={.55pt}{0pt}{black},colupper=black,
+    before upper={%
+      \setlength{\parskip}{3.7pt}\setlength{\parindent}{0pt}%
+      \AddToHookNext{para/begin}{\strut}%
+    },
+    overlay unbroken and first={
+      \node[anchor=base east,inner sep=0pt,outer sep=0pt]
+        at ([xshift=-2.5mm,yshift=-.7\baselineskip]frame.north west)
+        {\identifiant{#1}};
+    }]%
+  \ignorespaces
+}{\end{tcolorbox}}
+\newcommand{\renvoi}[1]{\mbox{\bfseries\ref{p:#1}}}

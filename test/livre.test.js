@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { assemble } from '../src/livre.js'
+import { assemble, numberPassages } from '../src/livre.js'
 
 function fixture(t) {
   const dir = mkdtempSync(join(tmpdir(), 'livre-'))
@@ -21,7 +21,7 @@ function fixture(t) {
   return { write, build: () => assemble(dir) }
 }
 
-test('mélange reproductible, départ au § 1, sous-dossiers, cycles et liens entre actes', t => {
+test('mélange reproductible, départ en tête, sous-dossiers, cycles et liens entre actes', t => {
   const { build } = fixture(t)
   const { graph, markdown } = build()
   assert.equal(markdown, build().markdown)
@@ -30,6 +30,8 @@ test('mélange reproductible, départ au § 1, sous-dossiers, cycles et liens en
   assert.deepEqual(graph.unreachable, [])
   assert.ok(markdown.includes('\\renvoi{fin}'))
   assert.ok(!markdown.includes('[['))
+  assert.equal(markdown.match(/\\begin\{blocpassage\}/g).length, graph.nodes.length)
+  assert.equal(markdown.match(/\\end\{blocpassage\}/g).length, graph.nodes.length)
 })
 
 test('les paragraphes isolés sont signalés sans bloquer la rédaction', t => {
@@ -53,3 +55,26 @@ for (const [label, path, text, error] of [
     assert.throws(build, error)
   })
 }
+
+test('les numéros imprimés suivent les pages après recomposition', t => {
+  const { graph } = fixture(t).build()
+  assert.ok(graph.nodes.every(node => node.number === null))
+  numberPassages(graph, String.raw`
+\newlabel{p:debut}{{003-01}{3}{Titre}{passage.debut}{}}
+\newlabel{p:milieu}{{003-02}{3}{Titre}{passage.milieu}{}}
+\newlabel{p:fin}{{014-01}{14}{Titre}{passage.fin}{}}`)
+  assert.deepEqual(graph.nodes.map(node => node.number), ['003-01', '003-02', '014-01'])
+  numberPassages(graph, String.raw`
+\newlabel{p:debut}{{003-01}{3}{}{}{}}
+\newlabel{p:milieu}{{004-01}{4}{}{}{}}
+\newlabel{p:fin}{{105-01}{105}{}{}{}}`)
+  assert.deepEqual(graph.nodes.map(node => node.number), ['003-01', '004-01', '105-01'])
+})
+
+test('la compilation rejette les étiquettes absentes ou décalées', t => {
+  const { graph } = fixture(t).build()
+  assert.throws(() => numberPassages(graph, ''), /absent du PDF/)
+  for (const text of ['3', '3-1', '003-02', '002-01']) {
+    assert.throws(() => numberPassages(graph, `\\newlabel{p:debut}{{${text}}{3}{}{}{}}`), /numéro incorrect/)
+  }
+})

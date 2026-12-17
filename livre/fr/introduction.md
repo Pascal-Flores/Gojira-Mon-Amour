@@ -1,13 +1,13 @@
 # Comment lire ce livre
 
-Commencez au [[ouverture]]. Au fil de la lecture, les renvois vous
-indiqueront le numéro du prochain paragraphe et la page où le trouver.
-Dans le PDF, vous pouvez cliquer directement sur ces renvois.
+Commencez au [[ouverture]]. Les trois premiers chiffres indiquent la page.
+Les deux derniers donnent le rang du paragraphe parmi ceux qui commencent
+sur cette page. Dans le PDF, cliquez sur le renvoi pour y aller directement.
 
 ## Les tests d’amour
 
-Prenez une fleur et détachez ses pétales un à un. Dites « Il m’aime »
-au premier pétale, « Il m’aime pas » au suivant, puis continuez en
+Prenez une fleur et détachez ses pétales un à un. Dites « Il m’aime »
+au premier pétale, « Il m’aime pas » au suivant, puis continuez en
 alternant les deux phrases jusqu’au dernier pétale.
 
 - **Il m’aime** — Le test est réussi.

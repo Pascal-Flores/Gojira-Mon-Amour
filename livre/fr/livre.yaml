@@ -7,7 +7,9 @@ fontsize: 12pt
 geometry:
   - inner=20mm
   - outer=16mm
-  - top=19mm
+  - top=25mm
+  - headheight=16pt
+  - headsep=7mm
   - bottom=21mm
   - footskip=11mm
 start: ouverture

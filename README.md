@@ -37,11 +37,19 @@ Pour continuer, rendez-vous au [[suite]].
 
 Ajouter ensuite un renvoi `[[bouquet]]` dans l’ouverture. Choisir un identifiant unique composé de lettres sans accent, de chiffres, de tirets ou de traits de soulignement, commençant par une lettre ou un chiffre. Mettre les identifiants purement numériques entre guillemets dans le YAML.
 
-- Conserver les identifiants quand on déplace ou renomme les fichiers. Le livre affiche des renvois de la forme **§ 3 (p. 4)**. LaTeX actualise les numéros et les pages.
+- Conserver les identifiants quand on déplace ou renomme les fichiers. Seuls les identifiants internes comme `bouquet` figurent dans les sources.
 - Modifier [introduction.md](livre/fr/introduction.md) pour les consignes de lecture et les tests d’amour.
 - Régler le titre, le paragraphe initial (`start`) et l’ordre des actes (`acts`) dans [livre.yaml](livre/fr/livre.yaml). Si le départ change, adapter aussi le renvoi de l’introduction.
-- Par défaut, les fichiers de chaque acte suivent l’ordre de leurs noms. Décommenter `seed` pour mélanger les paragraphes de façon reproductible à l’intérieur de chaque acte. Le départ garde le numéro 1.
+- Par défaut, les fichiers de chaque acte suivent l’ordre de leurs noms. Décommenter `seed` pour mélanger les paragraphes de façon reproductible à l’intérieur de chaque acte. Le départ reste en tête du premier acte.
 - Modifier [latex/livre.tex](latex/livre.tex) pour la couverture, les polices et la présentation des renvois. Les chemins des illustrations sont relatifs à la racine du dépôt.
+
+## Lire les renvois
+
+Le livre est composé en EB Garamond, en noir sur blanc. Un filet vertical délimite chaque passage, choix compris. Son numéro apparaît à gauche de la première ligne, sur les pages paires comme sur les pages impaires.
+
+Le format **XXX-YY** indique la page du livre A5 et le rang du passage sur cette page. Par exemple, **012-03** désigne le troisième passage qui commence à la page 12. Si le texte se poursuit à la page 13, le filet continue sans répéter le numéro. Le premier nouveau passage de cette page porte le numéro **013-01**.
+
+LaTeX recalcule les numéros et les liens cliquables après chaque changement de pagination. Le livret A4 conserve les repères du livre A5. Dans `dist/graph.json`, le champ `number` vaut `null` avant la composition du PDF et contient ensuite le numéro imprimé.
 
 ## Vérifier et reconstruire
 

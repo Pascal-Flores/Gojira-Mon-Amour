@@ -38,6 +38,10 @@ function paragraph(file) {
   return { id, file, ...parseBody(match[2].trim(), file) }
 }
 
+function rawLatex(command) {
+  return '```{=latex}\n' + command + '\n```'
+}
+
 export function assemble(dir) {
   const config = join(dir, 'livre.yaml')
   const { acts, start, seed, ...metadata } = yaml.load(read(config), { filename: config })
@@ -78,13 +82,39 @@ export function assemble(dir) {
     for (const next of byId.get(id).targets) seen.add(next)
   }
   const unreachable = [...byId.keys()].filter(id => !seen.has(id))
-  const nodes = [...byId.values()].map(({ id, file }, i) => ({ id, file, number: i + 1 }))
+  const nodes = [...byId.values()].map(({ id, file }) => ({ id, file, number: null }))
   const graph = { start, nodes, edges, unreachable }
 
   const blocks = ['---\n' + yaml.dump(metadata) + '---', intro.text]
   parts.forEach((passages, index) => {
     blocks.push(`\\acte{${index + 1}}`)
-    for (const p of passages) blocks.push(`\\passage{${p.id}}`, p.text)
+    for (const p of passages) {
+      // Garder le texte entre les deux blocs LaTeX pour que Pandoc traite le Markdown.
+      blocks.push(rawLatex(`\\begin{blocpassage}{${p.id}}`), p.text, rawLatex('\\end{blocpassage}'))
+    }
   })
   return { graph, markdown: blocks.join('\n\n') + '\n' }
+}
+
+// Les étiquettes de LaTeX associent chaque identifiant au numéro imprimé
+// et à la page réelle de son ancre, une fois la pagination stabilisée.
+export function numberPassages(graph, aux) {
+  const labels = new Map()
+  for (const [, id, number, page] of aux.matchAll(/^\\newlabel\{p:([^}]+)\}\{\{([^}]*)\}\{(\d+)\}/gm)) {
+    labels.set(id, { number, page })
+  }
+
+  let previousPage
+  let rank = 0
+  for (const node of graph.nodes) {
+    const label = labels.get(node.id)
+    if (!label) throw new Error(`${node.file} — identifiant absent du PDF`)
+    rank = label.page === previousPage ? rank + 1 : 1
+    previousPage = label.page
+    const expected = label.page.padStart(3, '0') + '-' + String(rank).padStart(2, '0')
+    if (expected !== label.number || expected.length !== 6) {
+      throw new Error(`${node.file} — numéro incorrect (${label.number}, attendu ${expected} au format XXX-YY)`)
+    }
+    node.number = label.number
+  }
 }
