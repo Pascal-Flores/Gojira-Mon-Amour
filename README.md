@@ -33,12 +33,16 @@ Cliquer sur **Livre PDF** dans le graphe pour ouvrir le livre complet depuis sa 
 
 ## Compiler
 
-La compilation depuis l’éditeur et la ligne de commande utilise les mêmes outils. Sur Debian ou Ubuntu, installer Node.js 18 ou plus récent, npm, Pandoc, XeLaTeX et les paquets de composition du livre.
+L’éditeur et la ligne de commande utilisent les mêmes outils. Les fichiers OpenType d’EB Garamond sont fournis dans [latex/fonts](latex/fonts) avec leur [licence SIL OFL](latex/fonts/OFL.txt). XeLaTeX les charge directement depuis le dépôt, sans installation de la police dans le système.
+
+Sous Windows avec TeX Live, vérifier que les commandes `pandoc`, `xelatex` et `latexmk` sont disponibles dans le terminal qui lance l’éditeur. Après une mise à jour, redémarrer l’éditeur et cliquer sur **Livre PDF → Recompiler** pour relancer toutes les étapes.
+
+Sur Debian ou Ubuntu, installer Node.js 18 ou plus récent, npm, Pandoc, XeLaTeX et les paquets de composition du livre.
 
 ```sh
 sudo apt update
 sudo apt install nodejs npm pandoc latexmk texlive-xetex texlive-latex-extra \
-  texlive-lang-french texlive-pictures texlive-fonts-recommended lmodern fonts-ebgaramond
+  texlive-lang-french texlive-pictures texlive-fonts-recommended lmodern
 npm ci
 npm run build:all
 ```

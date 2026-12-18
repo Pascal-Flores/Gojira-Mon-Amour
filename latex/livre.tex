@@ -4,12 +4,18 @@
 \usepackage{titlesec}
 \usepackage[skins,breakable]{tcolorbox}
 \usepackage{perpage}
+% Les fichiers OpenType sont livrés avec le livre. Le chemin part
+% de la racine du dépôt, répertoire de travail de Pandoc et de XeLaTeX.
 \setmainfont{EBGaramond12-Regular}[
+  Path=./latex/fonts/, Extension=.otf,
   ItalicFont=EBGaramond12-Italic,
   % La graisse 12 Bold fournie par certaines distributions omet l’apostrophe.
   BoldFont=EBGaramond12-Regular, BoldFeatures={FakeBold=2},
   BoldItalicFont=EBGaramond12-Italic, BoldItalicFeatures={FakeBold=2},
   Scale=1.07, Numbers={Lining,Monospaced}]
+% Le titre courant utilise la variante dessinée pour les petits corps.
+\newfontface\policeActe{EBGaramond08-Regular.otf}[
+  Path=./latex/fonts/, Scale=1.07, LetterSpace=9]
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0pt}
@@ -59,7 +65,7 @@
   \clearpage
   \pdfbookmark[1]{Acte \MakeUppercase{\romannumeral #1}}{acte-#1}%
   \fancyhead[L]{\small\itshape\@title}%
-  \fancyhead[R]{\footnotesize\addfontfeatures{LetterSpace=9}ACTE \MakeUppercase{\romannumeral #1}}%
+  \fancyhead[R]{\footnotesize\policeActe ACTE \MakeUppercase{\romannumeral #1}}%
 }
 \makeatother
 
