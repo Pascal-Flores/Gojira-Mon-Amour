@@ -41,7 +41,12 @@ export function sourceParagraph(source, file) {
 
 function paragraph(file) {
   const { meta, content } = sourceParagraph(readFileSync(file, 'utf8'), file)
-  return { id: meta.id, file, ...parseBody(content, file) }
+  try {
+    return { id: meta.id, file, ...parseBody(content, file) }
+  } catch (error) {
+    error.passage = meta.id
+    throw error
+  }
 }
 
 function rawLatex(command) {
@@ -78,7 +83,11 @@ export function assemble(dir) {
   const edges = []
   for (const p of [intro, ...byId.values()]) {
     for (const target of p.targets) {
-      if (!byId.has(target)) throw new Error(`${p.file} — renvoi inconnu [[${target}]]`)
+      if (!byId.has(target)) {
+        const error = new Error(`${p.file} — renvoi inconnu [[${target}]]`)
+        error.passage = p.id
+        throw error
+      }
       if (p.id) edges.push([p.id, target])
     }
   }

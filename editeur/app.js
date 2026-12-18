@@ -1,3 +1,4 @@
+import { preview } from './apercu.js'
 import { statuses, links, newId, displayTitle } from './modele.js'
 import { layout, width, height, linkPath } from './radial.js'
 
@@ -391,15 +392,24 @@ $('remove').onclick = async () => {
   } catch (error) { notice(errorText(error)) }
   finally { lock(false) }
 }
+for (const button of document.querySelectorAll('.openPdf')) {
+  button.onclick = async () => {
+    if (busy) return
+    const writing = !$('edit').hidden
+    if (writing && dirty && !await save()) return
+    preview(writing && !isNew ? current.id : null, nodes, edit)
+  }
+}
 $('new').onclick = () => edit()
 $('help').onclick = () => ask('Écrire depuis le graphe',
   '<p>Clique sur une carte pour écrire. Les pointillés indiquent un raccourci vers un passage déjà visible ou un passage à relier.</p>' +
   '<p>Dans les choix, sélectionne une destination ou crée un passage. La flèche ouvre la suite. Le titre et le résumé servent à la rédaction et ne sont pas imprimés.</p>' +
   '<p>Ctrl ou ⌘ + S enregistre sur cet ordinateur. Échap ou Graphe enregistre et revient à la carte. Pour quitter sans enregistrer, utilise Annuler les modifications.</p>' +
+  '<p>Livre PDF affiche le livre complet. Depuis une fiche, la lecture démarre à la page du paragraphe.</p>' +
   '<p>Déplace le fond pour naviguer, utilise la molette pour zoomer et clique sur un état pour repérer les passages correspondants.</p>', 'Compris', false)
 window.addEventListener('beforeunload', e => { if (dirty || busy) { e.preventDefault(); e.returnValue = '' } })
 document.addEventListener('keydown', e => {
-  if ($('dialog').open || busy) return
+  if ($('dialog').open || $('preview').open || busy) return
   if (e.key === 'Escape') {
     if (!$('edit').hidden) leave()
     else { hideMenus(); $('query').blur() }

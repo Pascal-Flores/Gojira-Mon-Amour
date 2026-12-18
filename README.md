@@ -21,9 +21,19 @@ Ouvrir [l’atelier local](http://127.0.0.1:4317) dans le navigateur. Garder le 
 
 Les modifications sont locales, sans envoi automatique à GitHub. Après une modification externe, utiliser le menu « … » puis « Actualiser le graphe ». L’éditeur accepte les résumés seuls et les destinations à créer pendant la préparation. La vérification avant impression demande du texte, des renvois résolus et au moins un passage dans chaque acte. Un passage rédigé est imprimé quel que soit son état.
 
+## Lire le PDF dans l’éditeur
+
+Cliquer sur **Livre PDF** dans le graphe pour ouvrir le livre complet depuis sa couverture. Depuis un paragraphe, le même bouton enregistre les modifications puis ouvre le livre à la page de ce passage. **Retour** ferme l’aperçu et retrouve la vue de départ.
+
+- L’éditeur compile le livre et le livret en arrière-plan à la première ouverture et après une modification du manuscrit ou des modèles LaTeX. **Recompiler** force la génération, notamment après le remplacement d’une illustration.
+- **Journal** affiche les étapes et la sortie des outils en direct. On peut continuer à écrire pendant la compilation. Si le texte change entre-temps, relancer la compilation pour obtenir la version à jour.
+- Choisir **Livre de poche** pour la lecture ou **Livret A4** pour l’impression. Les boutons à droite permettent d’ouvrir le PDF dans un nouvel onglet ou de le télécharger.
+- Si une fiche vide ou un renvoi invalide bloque la compilation, **Corriger le paragraphe** ramène à la fiche concernée. Le dernier PDF réussi reste consultable avec un avertissement. La commande `npm run clean` efface également cette copie.
+- Les PDF utilisent le lecteur du navigateur. Sans lecteur intégré, installer `poppler-utils` pour parcourir les pages avec les flèches. Dans ce mode, cliquer sur la page pour l’agrandir. Les renvois cliquables sont disponibles dans le PDF lui-même.
+
 ## Compiler
 
-Sur Debian ou Ubuntu, installer Node.js 18 ou plus récent, npm, Pandoc, XeLaTeX et les paquets de composition du livre.
+La compilation depuis l’éditeur et la ligne de commande utilise les mêmes outils. Sur Debian ou Ubuntu, installer Node.js 18 ou plus récent, npm, Pandoc, XeLaTeX et les paquets de composition du livre.
 
 ```sh
 sudo apt update

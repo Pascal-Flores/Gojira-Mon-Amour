@@ -2,13 +2,15 @@ import { createServer } from 'node:http'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { extname, resolve } from 'node:path'
+import { previewService } from './compilation.js'
 import { readBook, updateBook } from './manuscrit.js'
 
 const here = import.meta.url
-const assets = new Set(['/index.html', '/style.css', '/app.js', '/modele.js', '/radial.js'])
+const assets = new Set(['/index.html', '/style.css', '/app.js', '/apercu.js', '/modele.js', '/radial.js'])
 const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html' }
 
 export function editorServer(root = fileURLToPath(new URL('../livre/fr/', here))) {
+  const preview = previewService(root)
   const server = createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader('X-Content-Type-Options', 'nosniff')
@@ -24,8 +26,9 @@ export function editorServer(root = fileURLToPath(new URL('../livre/fr/', here))
         res.setHeader('Content-Type', types[extname(path)] + '; charset=utf-8')
         return res.end(readFileSync(new URL('.' + path, here)))
       }
-      if (path !== '/livre') return fail(404, 'Page inconnue.')
-      if (req.method === 'GET') return res.end(JSON.stringify(readBook(root)))
+      if (req.method === 'GET' && path.startsWith('/pdf/')) return await preview.serve(path, res)
+      if (path !== '/livre' && path !== '/compilation') return fail(404, 'Page inconnue.')
+      if (req.method === 'GET') return res.end(JSON.stringify(path === '/livre' ? readBook(root) : preview.state()))
       if (req.method !== 'POST') return fail(405, 'Méthode refusée.')
       if (req.headers.origin !== 'http://' + host || req.headers['content-type'] !== 'application/json')
         return fail(403, 'Écriture refusée.')
@@ -36,7 +39,10 @@ export function editorServer(root = fileURLToPath(new URL('../livre/fr/', here))
         if (size > 2_000_000) return fail(413, 'Paragraphe trop long.')
         chunks.push(chunk)
       }
-      const result = updateBook(root, JSON.parse(Buffer.concat(chunks).toString()))
+      let body
+      try { body = JSON.parse(Buffer.concat(chunks).toString()) }
+      catch { return fail(400, 'Requête invalide.') }
+      const result = path === '/livre' ? updateBook(root, body) : preview.start(body?.force === true)
       res.end(JSON.stringify(result))
     } catch (error) {
       if (!error.status) console.error(error)

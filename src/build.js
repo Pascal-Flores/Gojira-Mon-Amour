@@ -15,8 +15,14 @@ function run(program, args) {
   }
 }
 
+function report(stage) {
+  // Le serveur peut suivre les étapes sans analyser le texte des outils.
+  process.send?.({ stage })
+}
+
 function compile(file) {
-  run('latexmk', ['-xelatex', '-silent', '-interaction=nonstopmode', '-halt-on-error', '-file-line-error',
+  const force = process.argv.includes('--force') ? ['-g'] : []
+  run('latexmk', [...force, '-xelatex', '-silent', '-interaction=nonstopmode', '-halt-on-error', '-file-line-error',
     '-outdir=dist', file])
   const log = readFileSync(`dist/${parse(file).name}.log`, 'utf8')
   if (/undefined references|multiply defined|Missing character:/.test(log))
@@ -24,6 +30,7 @@ function compile(file) {
 }
 
 function build(target) {
+  report('check')
   const { graph, markdown } = assemble(source)
   console.log(`${graph.nodes.length} paragraphes, ${graph.edges.length} liens entre paragraphes.`)
   if (graph.unreachable.length) console.warn('Paragraphes inaccessibles :', graph.unreachable.join(', '))
@@ -38,15 +45,18 @@ function build(target) {
   writeFileSync(base + '.md', markdown)
   if (target === 'md') return
 
+  report('pandoc')
   run('pandoc', [base + '.md', '--from=markdown+raw_attribute', '--to=latex', '--standalone',
     '--include-in-header=latex/livre.tex', '-o', base + '.tex'])
   if (target === 'tex') return
 
+  report('pocket')
   compile(base + '.tex')
   numberPassages(graph, readFileSync(base + '.aux', 'utf8'))
   writeGraph()
   console.log(`Livre de poche (110 × 180 mm) → ${base}.pdf`)
   if (target === 'booklet') {
+    report('booklet')
     compile(`latex/${name}-livret.tex`)
     console.log(`Livret A4 → ${base}-livret.pdf`)
   }
@@ -55,6 +65,7 @@ function build(target) {
 try {
   build(process.argv[2] ?? 'pdf')
 } catch (error) {
+  process.send?.({ error: error.message, passage: error.passage })
   console.error(error.message)
   process.exitCode = 1
 }

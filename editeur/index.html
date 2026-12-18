@@ -35,6 +35,10 @@
 <symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></symbol>
 <symbol id="ref" viewBox="0 0 24 24"><path d="M4 5v7q0 3 3 3h12m-5-5 5 5-5 5"/></symbol>
 <symbol id="dotmenu" viewBox="0 0 24 24"><path stroke-width="3.5" d="M5 12h.1m6.9 0h.1m6.9 0h.1"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="external" viewBox="0 0 24 24"><path d="M12 5H4v15h15v-8M10 14 21 3m-7 0h7v7"/></symbol>
+<symbol id="refreshIcon" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 7M20 4v7h-7"/></symbol>
 </defs></svg>
 <section id="map">
 <header class="bar">
@@ -42,6 +46,7 @@
 <span id="count"></span>
 <div class="spacer"></div>
 <div class="search"><svg><use href="#loupe"/></svg><input id="query" type="search" aria-label="Rechercher un paragraphe" placeholder="Rechercher…" autocomplete="off"><div id="results" class="pop" hidden></div></div>
+<button type="button" class="openPdf tint" aria-label="Livre PDF" title="Voir le livre en PDF"><svg><use href="#book"/></svg><span>Livre PDF</span></button>
 <button class="solid" id="new" aria-label="Nouveau paragraphe"><svg><use href="#plus"/></svg><span>Paragraphe</span></button>
 <div class="relative">
 <button class="icon" aria-label="Options du livre" id="more"><svg><use href="#dotmenu"/></svg></button>
@@ -67,6 +72,7 @@
 <header class="bar">
 <button id="return"><svg><use href="#back"/></svg>Graphe</button>
 <div class="spacer"></div><span id="saveInfo" role="status"></span>
+<button type="button" class="openPdf tint" aria-label="Livre PDF" title="Voir le livre en PDF"><svg><use href="#book"/></svg><span>Livre PDF</span></button>
 <button id="save" class="solid"><svg><use href="#check"/></svg>Enregistrer</button>
 </header>
 <main>
@@ -86,6 +92,45 @@
 <div class="bottom"><button class="link" id="cancel">Annuler les modifications</button><button class="link" id="remove">Archiver le paragraphe</button></div>
 </main>
 </section>
+<dialog id="preview" aria-label="Livre PDF">
+  <header class="bar">
+    <button id="closePdf" autofocus><svg><use href="#back"/></svg>Retour</button>
+    <div id="formats" role="group" aria-label="Format du PDF">
+      <button data-format="poche" aria-pressed="true">Livre de poche</button>
+      <button data-format="livret" aria-pressed="false">Livret A4</button>
+    </div>
+    <div class="spacer"></div>
+    <button id="rebuild" class="solid" title="Recompiler" aria-label="Recompiler"><svg><use href="#refreshIcon"/></svg><span>Recompiler</span></button>
+    <a id="openPdf" target="_blank" rel="noopener" title="Ouvrir dans un nouvel onglet" aria-label="Ouvrir le PDF dans un nouvel onglet"><svg><use href="#external"/></svg></a>
+    <a id="downloadPdf" download title="Télécharger le PDF" aria-label="Télécharger le PDF"><svg><use href="#download"/></svg><span>Télécharger</span></a>
+  </header>
+  <div id="buildBar">
+    <div id="buildInfo" role="status"><span class="dot"></span><span id="buildMessage"></span></div>
+    <button id="toggleLog" aria-controls="buildLog" aria-expanded="false">Journal</button>
+  </div>
+  <div id="previewWork">
+    <div id="viewer">
+      <div id="pdfEmpty"><svg class="flower"><use href="#fleur"/></svg><h2></h2><p></p></div>
+      <div id="document" hidden></div>
+      <div id="pageNav" class="controls" hidden>
+        <button id="previousPage" aria-label="Page précédente"><svg><use href="#back"/></svg></button>
+        <label><input id="pageNumber" type="number" min="1" aria-label="Numéro de page"> / <span id="pageTotal"></span></label>
+        <button id="nextPage" aria-label="Page suivante"><svg><use href="#next"/></svg></button>
+      </div>
+    </div>
+    <aside id="buildLog" hidden>
+      <div class="line"><h2>Compilation</h2><button class="icon" id="closeLog" aria-label="Fermer le journal"><svg><use href="#cross"/></svg></button></div>
+      <ol>
+        <li>Vérification du manuscrit</li>
+        <li>Conversion avec Pandoc</li>
+        <li>Mise en page du livre</li>
+        <li>Imposition du livret A4</li>
+      </ol>
+      <button id="fixText" class="tint" hidden>Corriger le paragraphe</button>
+      <pre id="output"></pre>
+    </aside>
+  </div>
+</dialog>
 <dialog id="dialog"><form method="dialog"><h2 id="modalTitle"></h2><div id="modalBody"></div><div class="line"><button value="cancel" id="no" formnovalidate>Annuler</button><button class="solid" id="yes" value="yes">Confirmer</button></div></form></dialog>
 <div id="notice" role="status" hidden></div>
 <script type="module" src="/app.js"></script>
