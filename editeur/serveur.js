@@ -1,0 +1,58 @@
+import { createServer } from 'node:http'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { extname, resolve } from 'node:path'
+import { readBook, updateBook } from './manuscrit.js'
+
+const here = import.meta.url
+const assets = new Set(['/index.html', '/style.css', '/app.js', '/modele.js', '/radial.js'])
+const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html' }
+
+export function editorServer(root = fileURLToPath(new URL('../livre/fr/', here))) {
+  const server = createServer(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store')
+    res.setHeader('X-Content-Type-Options', 'nosniff')
+    res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+    res.setHeader('Content-Type', 'application/json; charset=utf-8')
+    const fail = (status, error) => res.writeHead(status).end(JSON.stringify({ error }))
+    const host = '127.0.0.1:' + server.address().port
+    if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== 'http://' + host))
+      return fail(403, 'Accès local uniquement.')
+    try {
+      const path = req.url === '/' ? '/index.html' : req.url
+      if (req.method === 'GET' && assets.has(path)) {
+        res.setHeader('Content-Type', types[extname(path)] + '; charset=utf-8')
+        return res.end(readFileSync(new URL('.' + path, here)))
+      }
+      if (path !== '/livre') return fail(404, 'Page inconnue.')
+      if (req.method === 'GET') return res.end(JSON.stringify(readBook(root)))
+      if (req.method !== 'POST') return fail(405, 'Méthode refusée.')
+      if (req.headers.origin !== 'http://' + host || req.headers['content-type'] !== 'application/json')
+        return fail(403, 'Écriture refusée.')
+      let size = 0
+      const chunks = []
+      for await (const chunk of req) {
+        size += chunk.length
+        if (size > 2_000_000) return fail(413, 'Paragraphe trop long.')
+        chunks.push(chunk)
+      }
+      const result = updateBook(root, JSON.parse(Buffer.concat(chunks).toString()))
+      res.end(JSON.stringify(result))
+    } catch (error) {
+      if (!error.status) console.error(error)
+      fail(error.status || 500, error.status ? error.message : 'Erreur de lecture ou d’écriture. Consulte le terminal.')
+    }
+  })
+  return server
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(here)) {
+  const server = editorServer()
+  server.on('error', err => {
+    console.error(err.code === 'EADDRINUSE' ? 'Port occupé. Essaie PORT=4318 npm run editor.' : err.message)
+    process.exitCode = 1
+  })
+  server.listen(Number(process.env.PORT ?? 4317), '127.0.0.1', () => {
+    console.log('Atelier ouvert sur http://127.0.0.1:' + server.address().port + '  (Ctrl+C pour quitter)')
+  })
+}

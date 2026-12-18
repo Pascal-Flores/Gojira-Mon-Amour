@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<link rel="icon" href="data:,">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gojira mon amour · Atelier d’écriture</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="fleur" viewBox="-25 -25 50 50">
+<g fill="currentColor">
+<circle r="4.3"/>
+<ellipse cy="-14" rx="3.3" ry="9" transform="rotate(0)"/>
+<ellipse cy="-14" rx="3.3" ry="9" transform="rotate(30)"/>
+<ellipse cy="-14" rx="3.3" ry="9" transform="rotate(60)"/>
+<ellipse cy="-14" rx="3.3" ry="9" transform="rotate(90)"/>
+<ellipse cy="-14" rx="3.3" ry="9" transform="rotate(150)"/>
+<ellipse cy="-14" rx="3.3" ry="9" transform="rotate(180)"/>
+<ellipse cy="-14" rx="3.3" ry="9" transform="rotate(210)"/>
+<ellipse cy="-14" rx="3.3" ry="9" transform="rotate(240)"/>
+<ellipse cy="-14" rx="3.3" ry="9" transform="rotate(270)"/>
+<ellipse cy="-14" rx="3.3" ry="9" transform="rotate(300)"/>
+<ellipse cy="-14" rx="3.3" ry="9" transform="rotate(330)"/>
+<ellipse cx="0" cy="-14" rx="3.3" ry="9" transform="translate(7 5) rotate(126)"/>
+</g></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="fit" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/><circle cx="12" cy="12" r="2"/></symbol>
+<symbol id="loupe" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M4 12h16M11 5l-7 7 7 7"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></symbol>
+<symbol id="ref" viewBox="0 0 24 24"><path d="M4 5v7q0 3 3 3h12m-5-5 5 5-5 5"/></symbol>
+<symbol id="dotmenu" viewBox="0 0 24 24"><path stroke-width="3.5" d="M5 12h.1m6.9 0h.1m6.9 0h.1"/></symbol>
+</defs></svg>
+<section id="map">
+<header class="bar">
+<div id="brand"><svg class="flower"><use href="#fleur"/></svg><h1>Gojira mon amour</h1></div>
+<span id="count"></span>
+<div class="spacer"></div>
+<div class="search"><svg><use href="#loupe"/></svg><input id="query" type="search" aria-label="Rechercher un paragraphe" placeholder="Rechercher…" autocomplete="off"><div id="results" class="pop" hidden></div></div>
+<button class="solid" id="new" aria-label="Nouveau paragraphe"><svg><use href="#plus"/></svg><span>Paragraphe</span></button>
+<div class="relative">
+<button class="icon" aria-label="Options du livre" id="more"><svg><use href="#dotmenu"/></svg></button>
+<div class="pop menu" id="menu" hidden>
+<button id="refresh">Actualiser le graphe</button>
+<button id="help">Mode d’emploi</button>
+</div></div>
+</header>
+<div id="viewport" tabindex="0" aria-label="Graphe radial des paragraphes">
+<div id="world"><svg id="edges" width="1" height="1" aria-hidden="true"></svg><div id="cards"></div></div>
+</div>
+<footer class="mapfoot">
+<div class="legend" id="legend"></div>
+<div class="controls">
+<button class="icon" id="less" aria-label="Dézoomer"><svg><use href="#minus"/></svg></button>
+<button id="scale" title="Taille réelle"></button>
+<button class="icon" id="bigger" aria-label="Zoomer"><svg><use href="#plus"/></svg></button>
+<button class="icon" id="frame" aria-label="Cadrer le graphe" title="Cadrer le graphe"><svg><use href="#fit"/></svg></button>
+</div>
+</footer>
+</section>
+<section id="edit" hidden>
+<header class="bar">
+<button id="return"><svg><use href="#back"/></svg>Graphe</button>
+<div class="spacer"></div><span id="saveInfo" role="status"></span>
+<button id="save" class="solid"><svg><use href="#check"/></svg>Enregistrer</button>
+</header>
+<main>
+<div id="context"><div id="incoming"></div><span id="wordCount"></span></div>
+<div class="meta"><select id="act" aria-label="Acte"></select>
+<div id="progress"><span class="dot"></span><select id="status" aria-label="État de rédaction"></select></div>
+</div>
+<label class="sr" for="title">Titre de travail</label>
+<input id="title" placeholder="Titre de travail" maxlength="95" autocomplete="off">
+<label for="summary" class="sr">Résumé</label><textarea rows="1" id="summary" placeholder="Résumer le passage en une phrase…" maxlength="1600"></textarea>
+<div class="rule"><svg class="flower"><use href="#fleur"/></svg></div>
+<label for="body" class="sr">Texte du paragraphe</label><textarea rows="5" spellcheck="true" id="body" placeholder="Écris ton paragraphe ici…"></textarea>
+<section class="out">
+<div class="line"><h2>Choix</h2><button class="tint" id="add"><svg><use href="#plus"/></svg>Ajouter un choix</button></div>
+<div id="choices"></div>
+</section>
+<div class="bottom"><button class="link" id="cancel">Annuler les modifications</button><button class="link" id="remove">Archiver le paragraphe</button></div>
+</main>
+</section>
+<dialog id="dialog"><form method="dialog"><h2 id="modalTitle"></h2><div id="modalBody"></div><div class="line"><button value="cancel" id="no" formnovalidate>Annuler</button><button class="solid" id="yes" value="yes">Confirmer</button></div></form></dialog>
+<div id="notice" role="status" hidden></div>
+<script type="module" src="/app.js"></script>
+</body></html>

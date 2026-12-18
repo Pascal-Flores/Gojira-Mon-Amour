@@ -5,6 +5,7 @@
   "type": "module",
   "engines": { "node": ">=18" },
   "scripts": {
+    "editor": "node editeur/serveur.js",
     "check": "node src/build.js check",
     "graph": "node src/build.js graph",
     "build:md": "node src/build.js md",

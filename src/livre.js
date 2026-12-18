@@ -3,9 +3,9 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import yaml from 'js-yaml'
 
-const validId = /^[a-zA-Z0-9][a-zA-Z0-9_-]*$/
+export const validId = /^[a-zA-Z0-9][a-zA-Z0-9_-]*$/
 
-function* files(dir) {
+export function* files(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) =>
     a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
     const path = join(dir, entry.name)
@@ -30,12 +30,18 @@ function parseBody(body, file) {
   return { text, targets: [...targets] }
 }
 
-function paragraph(file) {
-  const match = read(file).match(/^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)([\s\S]*)$/)
+export function sourceParagraph(source, file) {
+  const match = source.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').trim().match(/^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)([\s\S]*)$/)
   if (!match) throw new Error(`${file} — en-tête YAML manquant`)
-  const { id } = yaml.load(match[1], { filename: file }) ?? {}
+  const meta = yaml.load(match[1], { filename: file }) ?? {}
+  const { id } = meta
   if (typeof id !== 'string' || !validId.test(id)) throw new Error(`${file} — id absent ou invalide`)
-  return { id, file, ...parseBody(match[2].trim(), file) }
+  return { meta, content: match[2].trim() }
+}
+
+function paragraph(file) {
+  const { meta, content } = sourceParagraph(readFileSync(file, 'utf8'), file)
+  return { id: meta.id, file, ...parseBody(content, file) }
 }
 
 function rawLatex(command) {

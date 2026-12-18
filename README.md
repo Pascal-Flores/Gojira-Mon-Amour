@@ -1,6 +1,25 @@
 # Gojira mon amour
 
-Les sources du livre se trouvent dans [livre/fr](livre/fr). Les trois actes contiennent quatre paragraphes d’essai pour vérifier la mise en page, les choix et les renvois. Pour commencer la rédaction, modifier [le premier paragraphe](livre/fr/acte-1/01-ouverture.md) et conserver son identifiant `ouverture`.
+Le manuscrit de démonstration comprend quatre paragraphes répartis en trois actes. Pour commencer la rédaction, ouvrir la carte **Ouverture** dans l’éditeur.
+
+## Écrire depuis le graphe
+
+L’éditeur fonctionne sur l’ordinateur où se trouve le dépôt. Avec Node.js 18 ou plus récent, lancer les commandes suivantes à la racine du projet. Seule l’installation initiale des dépendances nécessite une connexion.
+
+```sh
+npm ci
+npm run editor
+```
+
+Ouvrir [l’atelier local](http://127.0.0.1:4317) dans le navigateur. Garder le terminal ouvert pendant l’écriture, puis arrêter le serveur avec `Ctrl+C`. La rédaction fonctionne sans Pandoc ni LaTeX.
+
+- **Naviguer.** Le départ est au centre. Chaque couronne représente un choix supplémentaire sur le chemin le plus court. Déplacer le fond et zoomer à la molette. Les raccourcis « Rejoint » ouvrent le passage d’origine. Un clic sur un état met en évidence les passages correspondants.
+- **Écrire.** Cliquer sur une carte pour l’ouvrir en pleine page. Le titre de travail et le résumé sont réservés à l’éditeur. Seuls le texte et les choix sont imprimés. Les états disponibles sont Idée, Brouillon, À relire et Terminé.
+- **Relier.** Utiliser « Ajouter un choix », saisir le libellé et choisir une destination existante ou « Nouveau paragraphe ». La flèche ouvre la destination. Le bouton « + Paragraphe » crée une idée indépendante qui reste visible sur le graphe.
+- **Enregistrer.** Utiliser `Ctrl+S` ou `⌘+S`. La flèche d’un choix, « Graphe » et `Échap` enregistrent aussi avant de changer de vue. « Annuler les modifications » permet de revenir sans enregistrer. Une modification concurrente bloque l’écriture pour éviter d’écraser une autre version.
+- **Organiser.** L’éditeur génère les identifiants, préserve les liens et range chaque passage dans l’acte choisi. Pour retirer une carte, détacher ses liens entrants puis l’archiver. Le départ reste dans le premier acte. Les archives sont conservées sous `livre/fr/archives/`, hors du livre.
+
+Les modifications sont locales, sans envoi automatique à GitHub. Après une modification externe, utiliser le menu « … » puis « Actualiser le graphe ». L’éditeur accepte les résumés seuls et les destinations à créer pendant la préparation. La vérification avant impression demande du texte, des renvois résolus et au moins un passage dans chaque acte. Un passage rédigé est imprimé quel que soit son état.
 
 ## Compiler
 
@@ -27,9 +46,11 @@ npm run build:all
 
 Pour relier un livre plus épais en cahiers de 16 pages, remplacer `booklet` par `signature=16` dans [le fichier d’imposition](latex/gojira-mon-amour-livret.tex).
 
-## Écrire un paragraphe
+## Format des sources
 
-Créer un fichier Markdown par paragraphe dans un dossier d’acte. Les sous-dossiers sont acceptés. Par exemple, pour insérer un paragraphe entre l’ouverture et la suite, créer `livre/fr/acte-1/03-bouquet.md`.
+L’éditeur gère automatiquement les fichiers dans [livre/fr](livre/fr). Un paragraphe contient un identifiant stable et, facultativement, un titre de travail (`title`), un résumé (`summary`) et un état (`status` valant `idea`, `draft`, `review` ou `done`). Une liste finale de choix se compose de lignes `- Libellé [[destination]]`. Une transition seule peut aussi être rédigée sans puce. Les renvois intégrés au milieu du récit restent dans le texte.
+
+Pour travailler manuellement, créer un fichier Markdown par paragraphe dans un dossier d’acte. Les sous-dossiers sont acceptés. Par exemple, pour insérer un paragraphe entre l’ouverture et la suite, créer `livre/fr/acte-1/03-bouquet.md`.
 
 ```markdown
 ---
@@ -63,6 +84,7 @@ Chaque commande de compilation régénère ses entrées à partir des sources. L
 
 | Commande | Résultat |
 | --- | --- |
+| `npm run editor` | Éditeur local du manuscrit sur le port 4317 |
 | `npm run check` | Vérification des paragraphes et des renvois, sans LaTeX |
 | `npm run graph` | Graphe des paragraphes et des liens dans `dist/graph.json` |
 | `npm run build:md` | Assemblage du manuscrit en Markdown pour Pandoc |
