@@ -23,7 +23,7 @@ Les modifications sont locales, sans envoi automatique à GitHub. Après une mod
 
 ## Lire le PDF dans l’éditeur
 
-Cliquer sur **Livre PDF** dans le graphe pour ouvrir le livre complet depuis sa couverture. Depuis un paragraphe, le même bouton enregistre les modifications puis ouvre le livre à la page de ce passage. **Retour** ferme l’aperçu et retrouve la vue de départ.
+Cliquer sur **Livre PDF** dans le graphe pour ouvrir le livre à la première page, « Comment lire ce livre ». Depuis un paragraphe, le même bouton enregistre les modifications puis ouvre le livre à la page de ce passage. **Retour** ferme l’aperçu et retrouve la vue de départ.
 
 - L’éditeur compile le livre et le livret en arrière-plan à la première ouverture et après une modification du manuscrit ou des modèles LaTeX. **Recompiler** force la génération, notamment après le remplacement d’une illustration.
 - **Journal** affiche les étapes et la sortie des outils en direct. On peut continuer à écrire pendant la compilation. Si le texte change entre-temps, relancer la compilation pour obtenir la version à jour.
@@ -54,7 +54,9 @@ npm run build:all
 
 ## Imprimer le livret
 
-1. Imprimer le fichier `gojira-mon-amour-livret.pdf` en **A4 paysage, à taille réelle (100 %), en recto verso sur le bord court**. Choisir une page PDF par face et désactiver le mode livret de l’imprimante. Le PDF place déjà deux pages par face et ajoute les pages blanches nécessaires.
+Les deux PDF contiennent uniquement l’intérieur du livre. Les quatre faces de couverture sont à prévoir séparément. La numérotation commence à 1 dès l’introduction, sans page de titre ni page de garde.
+
+1. Imprimer le fichier `gojira-mon-amour-livret.pdf` en **A4 paysage, à taille réelle (100 %), en recto verso sur le bord court**. Choisir une page PDF par face et désactiver le mode livret de l’imprimante. Le PDF place déjà deux pages par face. Seul le livret A4 ajoute, si nécessaire, des pages blanches en fin de volume pour atteindre un multiple de quatre.
 2. Vérifier sur la première feuille que les traits de coupe délimitent **220 × 180 mm** à plat. Les pointillés au centre marquent le pli.
 3. Empiler les feuilles dans l’ordre, les plier au milieu et les assembler par le dos. Rogner les trois côtés libres en suivant les traits de coupe pour obtenir un livre de **110 × 180 mm**.
 
@@ -82,7 +84,7 @@ Ajouter ensuite un renvoi `[[bouquet]]` dans l’ouverture. Choisir un identifia
 - Modifier [introduction.md](livre/fr/introduction.md) pour les consignes de lecture et les tests d’amour.
 - Régler le titre, le paragraphe initial (`start`) et l’ordre des actes (`acts`) dans [livre.yaml](livre/fr/livre.yaml). Si le départ change, adapter aussi le renvoi de l’introduction.
 - Par défaut, les fichiers de chaque acte suivent l’ordre de leurs noms. Décommenter `seed` pour mélanger les paragraphes de façon reproductible à l’intérieur de chaque acte. Le départ reste en tête du premier acte.
-- Modifier [latex/livre.tex](latex/livre.tex) pour la couverture, les polices et la présentation des renvois. Les chemins des illustrations sont relatifs à la racine du dépôt.
+- Modifier [latex/livre.tex](latex/livre.tex) pour les en-têtes, les polices et la présentation des renvois. Les chemins des illustrations sont relatifs à la racine du dépôt.
 
 ## Lire les renvois
 

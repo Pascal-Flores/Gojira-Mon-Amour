@@ -27,40 +27,11 @@
 \titleformat{\section}{\LARGE\itshape}{}{0pt}{}
 \titleformat{\subsection}{\large\bfseries}{}{0pt}{}
 
-% Fleur incomplète au-dessus de l'eau, sans fichier image à installer.
-\newcommand{\fleur}{%
-  \begin{tikzpicture}[x=1mm,y=1mm]
-    \foreach \angle in {10,32,...,296}{
-      \fill[rotate=\angle] (0,3)
-        .. controls (-1.8,6) and (-2.4,14) .. (0,14)
-        .. controls (2.4,14) and (1.8,6) .. cycle;
-    }
-    \fill (0,0) circle (2.5);
-    \fill[shift={(11,-9)},rotate=-112] (0,0)
-      .. controls (-1.8,3) and (-2.4,11) .. (0,11)
-      .. controls (2.4,11) and (1.8,3) .. cycle;
-    \foreach \y/\w in {-17/26,-19/19,-21/11,-23/6}{
-      \draw[line width=.45pt] (-\w,\y) -- (\w,\y);
-    }
-  \end{tikzpicture}%
-}
+% Pandoc conserve le titre pour les métadonnées et les en-têtes.
+% La couverture est imprimée à part. L’introduction ouvre la page 1.
+\renewcommand{\maketitle}{}
 
 \makeatletter
-\renewcommand{\maketitle}{%
-  \thispagestyle{empty}
-  \begingroup\centering
-    \vspace*{12mm}
-    {\small\addfontfeatures{LetterSpace=13}LIVRE-JEU\par}
-    \vspace{9mm}
-    {\fontsize{25}{30}\selectfont\itshape\@title\par}
-    \vfill
-    \fleur\par
-    \vfill
-    {\large\itshape\@author\par}
-    \vspace*{10mm}
-  \endgroup
-  \clearpage
-}
 \newcommand{\acte}[1]{%
   \clearpage
   \pdfbookmark[1]{Acte \MakeUppercase{\romannumeral #1}}{acte-#1}%
