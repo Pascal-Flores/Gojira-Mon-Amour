@@ -1,5 +1,7 @@
 # Gojira mon amour
 
+Le [carnet Snowflake](docs/snowflake/README.md) rassemble la prémisse, les branches, les fiches des personnages, le synopsis et les règles de jeu. Ces notes d’écriture dévoilent les fins et restent hors des PDF.
+
 Le manuscrit de démonstration comprend quatre paragraphes répartis en trois actes. Pour commencer la rédaction, ouvrir la carte **Ouverture** dans l’éditeur.
 
 ## Écrire depuis le graphe
