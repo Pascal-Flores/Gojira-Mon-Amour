@@ -53,10 +53,24 @@ test('conserver les choix Markdown à la lecture, à l’écriture et à la comp
   assert.throws(() => updateBook(dir, { version: saved.version, archive: 'suite' }), /choix/)
 })
 
+test('un choix sur plusieurs paragraphes reste un seul choix après sauvegarde et compilation', t => {
+  const { dir, book } = setup(t)
+  const body = 'Récit.\n\n::: choix\n**Première ligne**\nDeuxième ligne\n\nPuis [[suite]].\n:::'
+  const saved = updateBook(dir, { version: book.version, node: { ...book.nodes[0], body } })
+  assert.equal(saved.nodes[0].body, body)
+  assert.deepEqual(links(saved.nodes[0]), ['suite'])
+  const { graph, markdown } = assemble(dir)
+  assert.deepEqual(graph.edges, [['debut', 'suite']])
+  assert.doesNotMatch(markdown, /:::/)
+  assert.ok(markdown.includes('- **Première ligne**  \n  Deuxième ligne\n\n  Puis '))
+  assert.ok(markdown.includes('\\renvoi{suite}'))
+})
+
 test('accepter un brouillon incomplet et bloquer la compilation au bon passage', t => {
   const { dir, book } = setup(t)
   let version = book.version
-  for (const [body, problem] of [['[[absent]]', /inconnu/], ['[[deux mots]]', /invalide/], ['[[', /non fermé/]]) {
+  for (const [body, problem] of [['[[absent]]', /inconnu/], ['[[deux mots]]', /invalide/], ['[[', /non fermé/],
+    ['::: choix\nTexte [[suite]]', /choix non fermé/], ['::: choix\n\n:::', /choix vide/]]) {
     const saved = updateBook(dir, { version, node: { ...book.nodes[0], body } })
     version = saved.version
     assert.equal(saved.nodes[0].body, body)
@@ -138,7 +152,7 @@ test('le serveur local accepte son éditeur et refuse les autres origines', asyn
   await once(server, 'listening')
   t.after(() => { server.close(); server.closeAllConnections() })
   const base = 'http://127.0.0.1:' + server.address().port
-  for (const url of ['/', '/markdown-it.js', '/markdown.js', '/redaction.js', '/src/renvois.js']) {
+  for (const url of ['/', '/markdown-it.js', '/markdown.js', '/redaction.js', '/src/renvois.js', '/src/choix.js']) {
     assert.equal((await fetch(base + url)).status, 200, url)
   }
   assert.equal((await fetch(base + '/src/livre.js')).status, 404)

@@ -8,7 +8,8 @@ const text = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').rep
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`
 const fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 const actName = act => 'Acte ' + (['I', 'II', 'III'][book.acts.indexOf(act)] ?? book.acts.indexOf(act) + 1)
-const shorten = str => str.replace(/\[\[.*?\]\]|[*_]/g, '').replace(/\s+/g,' ').trim()
+const prose = str => str.replace(/^ {0,3}:::(?:[ \t]+choix)?[ \t]*$|\[\[.*?\]\]/gm, ' ')
+const shorten = str => prose(str).replace(/[*_]/g, '').replace(/\s+/g,' ').trim()
 const options = (pairs, selected) => pairs.map(([key, title]) =>
   `<option value="${text(key)}" ${key === selected ? 'selected' : ''}>${text(title)}</option>`).join('')
 const actOptions = act => options(book.acts.map(a => [a, actName(a)]), act)
@@ -222,7 +223,7 @@ function markDirty() {
 function sync() {
   for (const key of ['title','body','summary','act','status']) current[key] = $(key).value
   $('progress').dataset.status = current.status
-  const count = current.body.replace(/\[\[.*?\]\]/g, ' ').match(/[\p{L}\p{N}]+(?:[-’'][\p{L}\p{N}]+)*/gu)?.length || 0
+  const count = prose(current.body).match(/[\p{L}\p{N}]+(?:[-’'][\p{L}\p{N}]+)*/gu)?.length || 0
   $('wordCount').textContent = count + (count > 1 ? ' mots' : ' mot')
 }
 for (const field of ['title','body','summary','act','status']) {
@@ -292,8 +293,9 @@ const writer = redaction({
   targets: () => [...book.nodes.map(p => p.id === current.id ? current : p), ...pending.values()],
   actName, create: addTarget, follow, resize: resizeFields,
   help: () => ask('Écrire en Markdown',
-    '<p>Écris le récit et les choix dans le même texte. Laisse une ligne vide avant une liste de choix.</p>' +
-    '<pre>- **Attendre** au [[quai]].\n- *Partir* vers la [[gare]].</pre>' +
+    '<p>Touche <b>Choix</b> pour insérer un bloc ou encadrer le texte sélectionné. Chaque bloc donne une seule puce. Appuie sur Entrée pour changer de ligne, deux fois pour changer de paragraphe.</p>' +
+    '<pre>::: choix\n**Première possibilité**\nUne précision sur ce choix.\n\nRendez-vous au [[exemple]].\n:::</pre>' +
+    '<p>Depuis le bloc, touche à nouveau <b>Choix</b> sans sélection pour en ajouter un autre. Pour une liste simple, utilise les puces habituelles.</p>' +
     '<p>Un renvoi peut aussi se glisser dans une phrase. Tape <code>[[</code> ou touche <b>Renvoi</b>, puis cherche un titre ou un identifiant. Utilise les flèches et Entrée ou touche une suggestion.</p>' +
     '<p>Une destination inconnue apparaît avec « À créer ». Ouvre-la depuis les liens sous le texte ou depuis le graphe.</p>' +
     '<p>Sélectionne des mots pour les mettre en <b>gras</b> (Ctrl ou ⌘ + B) ou en <i>italique</i> (Ctrl ou ⌘ + I). Une ligne qui commence par <code>&gt; </code> est une citation.</p>' +

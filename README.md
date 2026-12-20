@@ -25,18 +25,28 @@ Les modifications sont locales, sans envoi automatique à GitHub. Après une mod
 
 ## Écrire les choix en Markdown
 
-Le récit et les choix partagent la même zone. Le seul signe propre au livre est `[[identifiant]]`. On peut le placer dans une phrase, après une condition ou dans une liste. Laisser une ligne vide avant la liste et indenter la suite d’une puce de deux espaces.
+Le récit et les choix partagent la même zone. Pour écrire **un choix sur plusieurs lignes**, toucher **Choix** ou sélectionner du texte puis toucher **Choix**. L’éditeur place `::: choix` au début et `:::` à la fin, chacun sur sa propre ligne.
+
+Tout ce qui se trouve entre les deux marqueurs forme **une seule puce** dans l’aperçu et dans le livre. Appuyer sur Entrée pour aller à la ligne et deux fois pour faire un nouveau paragraphe dans la même puce. Aucune indentation n’est nécessaire.
 
 ```markdown
-> Un seul essai.
+::: choix
+**Première possibilité**
+Une précision sur le choix.
 
-- **Pile** — rendez-vous au [[exemple]].
-- **Face** — si vous voulez *continuer*,
-  rendez-vous au [[suite]].
+Pour *confirmer*, rendez-vous au [[exemple]].
+:::
+
+::: choix
+**Deuxième possibilité**
+Rendez-vous au [[suite]].
+:::
 
 Pour recommencer, retournez au [[ouverture]].
 ```
 
+- **Enchaîner** — avec le curseur dans un bloc et sans sélection, toucher de nouveau **Choix** pour en insérer un autre en dessous. Pour retirer les marqueurs en gardant le texte, sélectionner le contenu du bloc puis toucher **Choix**.
+- **Choix courts** — une liste ordinaire fonctionne toujours. Laisser une ligne vide avant la liste, puis commencer chaque ligne par `- `. On peut aussi écrire un renvoi comme `[[suite]]` directement dans une phrase.
 - **Mise en forme** — sélectionner du texte puis utiliser la barre pour le gras, l’italique, les listes et les citations. Les raccourcis `Ctrl+B` et `Ctrl+I` fonctionnent aussi avec `⌘` sur Mac.
 - **Destinations** — après `[[`, chercher un titre ou un identifiant. Toucher une suggestion ou la choisir avec les flèches et Entrée. L’éditeur insère le renvoi complet. Une nouvelle destination sera créée à l’enregistrement si son renvoi figure toujours dans le texte.
 - **Brouillons** — on peut saisir directement `[[quai]]` même si ce passage n’existe pas encore. Le lien « À créer » sous le texte ou sa carte dans le graphe permet de le rédiger. Un avertissement signale les renvois mal formés sans bloquer la sauvegarde.

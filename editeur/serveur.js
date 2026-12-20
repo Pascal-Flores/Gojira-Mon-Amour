@@ -9,6 +9,7 @@ const here = import.meta.url
 const assets = new Map(['index.html', 'style.css', 'app.js', 'apercu.js', 'modele.js', 'radial.js', 'markdown.js', 'redaction.js']
   .map(name => ['/' + name, new URL(name, here)]))
 assets.set('/src/renvois.js', new URL('../src/renvois.js', here))
+assets.set('/src/choix.js', new URL('../src/choix.js', here))
 assets.set('/markdown-it.js', new URL('../node_modules/markdown-it/dist/markdown-it.min.js', here))
 const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html' }
 

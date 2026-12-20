@@ -1,7 +1,27 @@
 import { references } from '../src/renvois.js'
+import { choiceBlocks, choiceMarkdown } from '../src/choix.js'
+
+// Encadrer la sélection, ou insérer un choix vide avec le curseur à l'intérieur.
+// Depuis un choix, le même bouton permet d'enchaîner avec le suivant.
+function insertChoice(value, from, to) {
+  const inside = choiceBlocks(value).blocks.find(b => b.from <= from && from < b.to)
+  if (inside && from === to) from = to = inside.to
+  else if (inside && to <= inside.to) {
+    const text = value.slice(inside.start, inside.end).replace(/\n$/, '')
+    return { from: inside.from, to: inside.to, text, select: [inside.from, inside.from + text.length] }
+  }
+  const before = value.slice(0, from), after = value.slice(to)
+  const left = !before || before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n'
+  const right = !after || after.startsWith('\n\n') ? '' : after.startsWith('\n') ? '\n' : '\n\n'
+  const opening = left + '::: choix\n'
+  const content = value.slice(from, to).replace(/\n$/, '')
+  const start = from + opening.length
+  return { from, to, text: opening + content + '\n:::' + right, select: [start, start + content.length] }
+}
 
 // Calculer la zone à remplacer sans réécrire les lignes voisines.
 export function formatting(value, start, end, mark) {
+  if (mark === 'choix') return insertChoice(value, start, end)
   if (mark === '*' || mark === '**') {
     const n = mark.length
     // Un double-clic peut inclure le blanc qui suit le mot. Dans les balises
@@ -50,5 +70,5 @@ export function createRenderer(markdownit) {
     const safe = md.utils.escapeHtml(tokens[index].content)
     return references(safe, id => '<button class="destination" data-id="' + id + '">' + id + '</button>').text
   }
-  return value => md.render(value)
+  return value => md.render(choiceMarkdown(value))
 }

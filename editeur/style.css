@@ -102,7 +102,7 @@ h2{font:normal 29px/1.2 var(--serif);letter-spacing:-.6px}
 #markdownBar button{min-height:38px;gap:6px;color:var(--accent)}
 #markdownBar strong,#markdownBar em{font:700 19px var(--serif)}
 #markdownBar em{font-style:italic}
-#insertRef{border-left:1px solid var(--line);border-radius:0 7px 7px 0}
+#markdownBar [data-mark=choix]{border-left:1px solid var(--line);border-radius:0 7px 7px 0}
 #readMode[aria-pressed=true]{background:#e6efea}
 #writer{position:relative}
 #measure{visibility:hidden;position:absolute;inset:0 0 auto;white-space:pre-wrap;pointer-events:none}
@@ -112,7 +112,6 @@ h2{font:normal 29px/1.2 var(--serif);letter-spacing:-.6px}
 #suggestions small{font-weight:400;max-width:48%;overflow:hidden;text-overflow:ellipsis}
 #outgoing,#hint{color:var(--muted);font-size:13px;margin:18px 0 0}
 #hint{line-height:2}
-#hint span{margin-left:8px}
 #hint code,#modalBody code,#modalBody pre{background:#f0f3ed;color:var(--accent);font:13px/1.65 ui-monospace,monospace;border-radius:4px;padding:3px 5px}
 #modalBody pre{white-space:pre-wrap;padding:10px}
 #syntaxError{padding:0;text-align:left;overflow-wrap:anywhere;font-size:13px;color:var(--coral)}
@@ -152,8 +151,10 @@ dialog::backdrop{background:#12272550}
   #markdownBar button{font-size:13px;min-height:42px;padding:0 6px}
   #markdownBar .icon{width:35px}
   #readMode svg,#insertRef svg{display:none}
-  #hint span{display:none}
-  #hint code:last-child{display:block;width:fit-content;margin-top:4px}
+}
+@media(max-width:390px){
+  #markdownBar .icon{width:30px}
+  #markdownBar button{font-size:12px;padding:0 4px}
 }
 
 /* Le livre s’ouvre au-dessus de la vue de travail et conserve sa position. */

@@ -1,4 +1,5 @@
 import { references } from '../src/renvois.js'
+import { choiceBlocks } from '../src/choix.js'
 import { formatting, referenceQuery, createRenderer } from './markdown.js'
 
 const $ = id => document.getElementById(id)
@@ -124,7 +125,8 @@ export function redaction({ targets, actName, create, follow, resize, help }) {
   $('syntax').onclick = help
 
   function refresh() {
-    const { targets: ids, error } = references(body.value)
+    const { targets: ids, error: linkError } = references(body.value)
+    const error = choiceBlocks(body.value).error ?? linkError
     const warning = $('syntaxError')
     warning.hidden = !error
     if (error) {
@@ -132,7 +134,7 @@ export function redaction({ targets, actName, create, follow, resize, help }) {
       warning.onclick = () => {
         mode(false)
         body.focus()
-        body.setSelectionRange(error.index, error.index + 2)
+        body.setSelectionRange(error.index, error.index + (error === linkError ? 2 : 3))
       }
     }
     const nav = $('outgoing')
