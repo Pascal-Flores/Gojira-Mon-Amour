@@ -39,6 +39,7 @@ function fixture(t) {
   write('src/build.js', compiler)
   write('src/livre.js', '')
   write('src/renvois.js', '')
+  write('src/choix.js', '')
   write('latex/livre.tex', '')
   write('latex/gojira-mon-amour-livret.tex', '')
   write('latex/fonts/EBGaramond12-Regular.otf', '')

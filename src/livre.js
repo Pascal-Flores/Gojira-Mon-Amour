@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import yaml from 'js-yaml'
+import { choiceBlocks, choiceMarkdown } from './choix.js'
 import { references, validId } from './renvois.js'
 export { validId }
 
@@ -20,7 +21,9 @@ function read(path) {
 
 function parseBody(body, file) {
   if (!body) throw new Error(`${file} — texte vide`)
-  const { text, targets, error } = references(body, id => '`\\renvoi{' + id + '}`{=latex}')
+  const choices = choiceBlocks(body)
+  if (choices.error) throw new Error(file + ' — ' + choices.error.message)
+  const { text, targets, error } = references(choiceMarkdown(body, choices), id => '`\\renvoi{' + id + '}`{=latex}')
   if (error) throw new Error(file + ' — ' + error.message)
   return { text, targets }
 }
