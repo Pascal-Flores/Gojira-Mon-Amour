@@ -123,6 +123,7 @@ h2{font:normal 29px/1.2 var(--serif);letter-spacing:-.6px}
 #reading p,#reading ul,#reading ol,#reading blockquote{margin:0 0 .85em}
 #reading blockquote{padding-left:1em;border-left:2px solid var(--accent)}
 #reading ul,#reading ol{padding-left:1.35em}
+#reading ul{list-style-type:disc}
 #reading .destination{font:inherit;font-weight:bold;display:inline;background:none;min-height:0;padding:0;text-decoration:underline;text-underline-offset:3px}
 #reading .destination:after{content:none}
 #reading pre{white-space:pre-wrap}

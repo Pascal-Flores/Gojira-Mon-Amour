@@ -46,7 +46,10 @@ function build(target) {
   if (target === 'md') return
 
   report('pandoc')
-  run('pandoc', [base + '.md', '--from=markdown+raw_attribute', '--to=latex', '--standalone',
+  // Pandoc distingue les retours du texte des séparateurs de blocs, des
+  // listes et du code. Seul le fichier LaTeX reçoit les commandes de saut.
+  const reader = 'markdown+raw_attribute+hard_line_breaks+lists_without_preceding_blankline'
+  run('pandoc', [base + '.md', '--from=' + reader, '--to=latex', '--standalone',
     '--include-in-header=latex/livre.tex', '-o', base + '.tex'])
   if (target === 'tex') return
 

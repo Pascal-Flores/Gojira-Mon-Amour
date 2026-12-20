@@ -24,6 +24,15 @@ test('encadrer plusieurs paragraphes, retirer le bloc et enchaîner un autre cho
   assert.deepEqual(choose('', 0), ['::: choix\n\n:::', 10, 10])
 })
 
+test('afficher les retours du récit et les listes sans exiger une ligne vide avant les choix', () => {
+  const render = createRenderer(markdownit)
+  const html = render('Début.\n— Une réponse.\n— La suite.\n\nAprès.\n- [[a]]\n- [[b]]')
+  assert.match(html, /<p>Début\.<br>\n— Une réponse\.<br>\n— La suite\.<\/p>/)
+  assert.match(html, /<p>Après\.<\/p>\n<ul>/)
+  assert.equal(html.match(/<li>/g).length, 2)
+  assert.equal(html.match(/<br>/g).length, 2)
+})
+
 test('une puce par bloc, avec sauts de ligne et paragraphes, puis retour au récit', () => {
   const render = createRenderer(markdownit)
   const first = '::: choix\n**Option A**\nUne précision.\n\nPuis [[a]].\n:::'

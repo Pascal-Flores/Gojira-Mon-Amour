@@ -65,7 +65,7 @@ export function referenceQuery(value, cursor) {
 // Lecture locale, sans requête externe ni interprétation du HTML du manuscrit.
 // Seuls des identifiants validés sont injectés dans les boutons de navigation.
 export function createRenderer(markdownit) {
-  const md = markdownit({ html: false }).disable(['link', 'image', 'autolink', 'reference'])
+  const md = markdownit({ html: false, breaks: true }).disable(['link', 'image', 'autolink', 'reference'])
   md.renderer.rules.text = (tokens, index) => {
     const safe = md.utils.escapeHtml(tokens[index].content)
     return references(safe, id => '<button class="destination" data-id="' + id + '">' + id + '</button>').text

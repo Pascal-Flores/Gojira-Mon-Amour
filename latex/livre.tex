@@ -27,6 +27,15 @@
 \titleformat{\section}{\LARGE\itshape}{}{0pt}{}
 \titleformat{\subsection}{\large\bfseries}{}{0pt}{}
 
+% Fixer la puce à l’ouverture de chaque liste, après les réglages de langue
+% de Babel. Les sous-listes d’un choix gardent la même puce ronde.
+\AddToHook{env/itemize/begin}{%
+  \renewcommand*{\labelitemi}{\normalfont\textbullet}%
+  \renewcommand*{\labelitemii}{\normalfont\textbullet}%
+  \renewcommand*{\labelitemiii}{\normalfont\textbullet}%
+  \renewcommand*{\labelitemiv}{\normalfont\textbullet}%
+}
+
 % Pandoc conserve le titre pour les métadonnées et les en-têtes.
 % La couverture est imprimée à part. L’introduction ouvre la page 1.
 \renewcommand{\maketitle}{}
