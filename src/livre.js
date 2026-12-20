@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import yaml from 'js-yaml'
-
-export const validId = /^[a-zA-Z0-9][a-zA-Z0-9_-]*$/
+import { references, validId } from './renvois.js'
+export { validId }
 
 export function* files(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) =>
@@ -20,23 +20,20 @@ function read(path) {
 
 function parseBody(body, file) {
   if (!body) throw new Error(`${file} — texte vide`)
-  const targets = new Set()
-  const text = body.replace(/\[\[([^\[\]\n]*)\]\]/g, (_, target) => {
-    if (!validId.test(target)) throw new Error(`${file} — renvoi invalide [[${target}]]`)
-    targets.add(target)
-    return '`\\renvoi{' + target + '}`{=latex}'
-  })
-  if (text.includes('[[')) throw new Error(`${file} — renvoi non fermé`)
-  return { text, targets: [...targets] }
+  const { text, targets, error } = references(body, id => '`\\renvoi{' + id + '}`{=latex}')
+  if (error) throw new Error(file + ' — ' + error.message)
+  return { text, targets }
 }
 
 export function sourceParagraph(source, file) {
-  const match = source.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').trim().match(/^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)([\s\S]*)$/)
+  const match = source.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').trimStart().match(/^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)([\s\S]*)$/)
   if (!match) throw new Error(`${file} — en-tête YAML manquant`)
   const meta = yaml.load(match[1], { filename: file }) ?? {}
   const { id } = meta
   if (typeof id !== 'string' || !validId.test(id)) throw new Error(`${file} — id absent ou invalide`)
-  return { meta, content: match[2].trim() }
+  // Ne pas supprimer l’indentation Markdown ni les espaces de saut de ligne.
+  const content = match[2].replace(/^\s*\n/, '').replace(/\n\s*$/, '')
+  return { meta, content: content.trim() ? content : '' }
 }
 
 function paragraph(file) {

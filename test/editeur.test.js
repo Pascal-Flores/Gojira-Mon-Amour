@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path'
 import { once } from 'node:events'
 import { assemble } from '../src/livre.js'
 import { readBook, updateBook } from '../editeur/manuscrit.js'
-import { links, joinText, newId, splitText } from '../editeur/modele.js'
+import { links, newId } from '../editeur/modele.js'
 import { layout, width, height, linkPath } from '../editeur/radial.js'
 import { editorServer } from '../editeur/serveur.js'
 
@@ -25,24 +25,50 @@ function setup(t) {
 }
 
 function idea(id) {
-  return { id, title: 'Une idée', status: 'idea', act: 'un', body: '', summary: 'Résumé', choices: [] }
+  return { id, title: 'Une idée', status: 'idea', act: 'un', body: '', summary: 'Résumé' }
 }
 
-test('reconnaître les choix de fin, conserver les listes et les liens dans la prose', () => {
-  const body = 'Texte [[a]] en cours.\n\n- pomme\n- poire\n\n- Attendre [[b]].\n- Partir [[c]]'
-  const node = splitText(body)
-  assert.equal(node.choices.length, 2)
-  assert.equal(joinText(node), body)
-  assert.deepEqual(links(node), ['a','b','c'])
-  assert.deepEqual(splitText('Ici. Allez\nau [[suite]].').choices[0],
-    { label: 'Allez au', to: 'suite', suffix: '.', plain: true })
+test('repérer chaque destination une fois, dans l’ordre du texte', () => {
+  const body = 'Texte [[a]] en cours.\n\n- pomme\n- poire\n\n- **Attendre**\n  au [[b]].\n- [[c]] ou [[a]] ?'
+  assert.deepEqual(links({ body }), ['a','b','c'])
   assert.equal(newId('L’été à Sète', new Set(['l-ete-a-sete'])), 'l-ete-a-sete-2')
+})
+
+test('conserver les choix Markdown à la lecture, à l’écriture et à la compilation', t => {
+  const { dir, write } = setup(t)
+  const body = '  > *Test* [[suite]] !\n\n- **Lire**  \n  au [[suite]], puis attendre.\n- [[debut]] ou [[suite]] ?'
+  write('un/01.md', ('---\nid: debut\nextra: 42\n---\n\n' + body + '\n').replaceAll('\n', '\r\n'))
+  const { version, nodes: [node] } = readBook(dir)
+  assert.equal(node.body, body)
+  assert.ok(!('choices' in node))
+  const saved = updateBook(dir, { version, node: { ...node, title: 'Départ' } })
+  assert.equal(saved.nodes[0].body, body)
+  const file = readFileSync(join(dir, 'un/01.md'), 'utf8')
+  assert.ok(file.endsWith(body.replaceAll('\n', '\r\n') + '\r\n'))
+  assert.match(file, /extra: 42/)
+  const { graph, markdown } = assemble(dir)
+  assert.deepEqual(graph.edges, links(node).map(id => ['debut', id]))
+  assert.equal(markdown.match(/\\renvoi\{suite\}/g).length, 3)
+  assert.ok(markdown.includes('- **Lire**  \n  au '))
+  assert.throws(() => updateBook(dir, { version: saved.version, archive: 'suite' }), /choix/)
+})
+
+test('accepter un brouillon incomplet et bloquer la compilation au bon passage', t => {
+  const { dir, book } = setup(t)
+  let version = book.version
+  for (const [body, problem] of [['[[absent]]', /inconnu/], ['[[deux mots]]', /invalide/], ['[[', /non fermé/]]) {
+    const saved = updateBook(dir, { version, node: { ...book.nodes[0], body } })
+    version = saved.version
+    assert.equal(saved.nodes[0].body, body)
+    if (body === '[[absent]]') assert.ok(layout(saved).cards.some(c => c.missing && c.node.id === 'absent'))
+    assert.throws(() => assemble(dir), { message: problem, passage: 'debut' })
+  }
 })
 
 test('créer depuis un choix, renommer puis changer d’acte sans casser les liens', t => {
   const { dir, book } = setup(t)
   const node = book.nodes[0]
-  node.choices.push({ label: 'Courir', to: 'quai' })
+  node.body += '\n- **Courir** [[quai]]'
   const next = updateBook(dir, { version: book.version, node, create: [idea('quai')] })
   const p = next.nodes.find(n => n.id === 'quai')
   assert.equal(p.summary, 'Résumé')
@@ -63,6 +89,7 @@ test('détecter les écritures concurrentes, les doublons et les chemins interdi
   const { dir, book, write } = setup(t)
   const { version } = book
   const node = book.nodes[0]
+  assert.throws(() => updateBook(dir, { version, node: { ...node, choices: [{ to: 'suite' }] } }), /recharge/)
   assert.throws(() => updateBook(dir, { version, node, isNew: true }), /existe déjà/)
   assert.throws(() => updateBook(dir, { version, node: idea('../hors-projet') }), /Identifiant/)
   assert.throws(() => updateBook(dir, { version, node: { ...node, act: '..' } }), /Acte/)
@@ -96,8 +123,8 @@ test('graphe radial avec retour, raccourci, cible absente et paragraphe isolé',
 
 test('les cartes d’un manuscrit de 70 paragraphes ne se chevauchent pas', () => {
   const nodes = Array.from({ length: 70 }, (_, i) => idea(String(i)))
-  for (let i=1; i<nodes.length; i++) nodes[Math.floor((i-1)/2)].choices.push({ to: String(i) })
-  nodes[47].choices.push({ to: '0' })
+  for (let i=1; i<nodes.length; i++) nodes[Math.floor((i-1)/2)].body += '\n- [[' + i + ']]'
+  nodes[47].body += '\n- [[0]]'
   const { cards } = layout({ nodes, start: '0' })
   assert.equal(cards.length, 71)
   for (let i=0; i<cards.length; i++) for (const other of cards.slice(i+1)) {
@@ -111,7 +138,10 @@ test('le serveur local accepte son éditeur et refuse les autres origines', asyn
   await once(server, 'listening')
   t.after(() => { server.close(); server.closeAllConnections() })
   const base = 'http://127.0.0.1:' + server.address().port
-  assert.equal((await fetch(base + '/')).status, 200)
+  for (const url of ['/', '/markdown-it.js', '/markdown.js', '/redaction.js', '/src/renvois.js']) {
+    assert.equal((await fetch(base + url)).status, 200, url)
+  }
+  assert.equal((await fetch(base + '/src/livre.js')).status, 404)
   assert.equal((await fetch(base + '/manuscrit.js')).status, 404)
   const post = origin => fetch(base + '/livre', { method: 'POST',
     headers: { origin, 'content-type': 'application/json' },

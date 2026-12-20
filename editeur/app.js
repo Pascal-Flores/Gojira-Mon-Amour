@@ -1,4 +1,5 @@
 import { preview } from './apercu.js'
+import { redaction } from './redaction.js'
 import { statuses, links, newId, displayTitle } from './modele.js'
 import { layout, width, height, linkPath } from './radial.js'
 
@@ -191,7 +192,7 @@ $('query').oninput = () => {
   results.hidden = !q
   results.replaceChildren()
   if (!q) return
-  for (const p of book.nodes.filter(n => fold([n.title, n.body, n.summary, ...n.choices.map(c => c.label)].join(' ')).includes(q))) {
+  for (const p of book.nodes.filter(n => fold([n.title, n.id, n.body, n.summary].join(' ')).includes(q))) {
     const btn = document.createElement('button')
     btn.innerHTML = text(p.title) + '<small>' + actName(p.act) + '</small>'
     btn.onclick = () => { $('query').value = ''; edit(p.id) }
@@ -204,7 +205,7 @@ $('query').onkeydown = e => { if (e.key === 'Enter') $('results').querySelector(
 
 let current, pending, isNew, dirty = false, busy = false
 function blank(id, title, act) {
-  return { id, title, act, body: '', summary: '', status: 'idea', choices: [] }
+  return { id, title, act, body: '', summary: '', status: 'idea' }
 }
 function resizeFields() {
   if (CSS.supports('field-sizing: content')) return
@@ -221,11 +222,16 @@ function markDirty() {
 function sync() {
   for (const key of ['title','body','summary','act','status']) current[key] = $(key).value
   $('progress').dataset.status = current.status
-  const count = current.body.match(/[\p{L}\p{N}]+(?:[-’'][\p{L}\p{N}]+)*/gu)?.length || 0
+  const count = current.body.replace(/\[\[.*?\]\]/g, ' ').match(/[\p{L}\p{N}]+(?:[-’'][\p{L}\p{N}]+)*/gu)?.length || 0
   $('wordCount').textContent = count + (count > 1 ? ' mots' : ' mot')
 }
 for (const field of ['title','body','summary','act','status']) {
-  $(field).oninput = () => { sync(); markDirty(); resizeFields() }
+  $(field).oninput = () => {
+    sync()
+    markDirty()
+    resizeFields()
+    if (field === 'body' || field === 'title') writer.refresh()
+  }
 }
 
 function edit(id = '', act = book.acts[0]) {
@@ -260,8 +266,7 @@ function edit(id = '', act = book.acts[0]) {
     }
   }
   sync()
-  renderChoices()
-  resizeFields()
+  writer.reset()
   window.scrollTo(0,0)
   const field = $(isNew && !id ? 'title' : 'body')
   field.focus({ preventScroll: true })
@@ -269,59 +274,32 @@ function edit(id = '', act = book.acts[0]) {
 }
 
 function availableId(title) {
-  return newId(title, new Set([...nodes.keys(), ...pending.keys(), ...book.nodes.flatMap(links), current.id]))
+  return newId(title, new Set([...nodes.keys(), ...pending.keys(), ...book.nodes.flatMap(links), ...links(current), current.id]))
 }
-async function addTarget(c) {
+
+async function addTarget(query) {
   const ok = await ask('Nouveau paragraphe',
-    `<label>Titre de travail<input id="nameTarget" required autofocus maxlength="95" autocomplete="off"></label>
+    `<label>Titre de travail<input id="nameTarget" required autofocus maxlength="95" autocomplete="off" value="${text(query.slice(0,95))}"></label>
     <label>Acte<select id="actTarget">${actOptions(current.act)}</select></label>`, 'Relier')
   const name = $('nameTarget').value.trim()
-  if (ok && name) {
-    const id = availableId(name)
-    pending.set(id, blank(id, name, $('actTarget').value))
-    c.to = id
-    markDirty()
-  }
-  renderChoices()
+  if (!ok || !name) return
+  const id = availableId(name)
+  pending.set(id, blank(id, name, $('actTarget').value))
+  return id
 }
 
-function renderChoices() {
-  const targets = [...book.nodes, ...[...pending.values()].filter(p => current.choices.some(c => c.to === p.id))].sort((a,b) => a.title.localeCompare(b.title,'fr'))
-  const container = $('choices')
-  container.replaceChildren()
-  for (const [index, c] of current.choices.entries()) {
-    const row = document.createElement('div')
-    row.className = 'choice'
-    const choices = [['','Choisir la suite…'], ['+','＋ Nouveau paragraphe…'],
-      ...targets.map(n => [n.id, (n.id === current.id ? current.title : n.title) + ' · ' + actName(n.act)])]
-    if (c.to && !targets.some(n => n.id === c.to)) choices.push([c.to, displayTitle(c.to) + ' · À créer'])
-    row.innerHTML = `<input aria-label="Choix ${index+1}" placeholder="Texte du choix" value="${text(c.label)}">
-      <select aria-label="Destination ${index+1}">${options(choices,c.to)}</select>
-      <button class="icon follow" title="Ouvrir la destination" aria-label="Ouvrir la destination" ${!c.to?'disabled':''}>${icon('next')}</button>
-      <button class="icon detach" title="Retirer ce choix" aria-label="Retirer ce choix">${icon('cross')}</button>`
-    row.querySelector('input').oninput = e => { c.label = e.target.value; markDirty() }
-    row.querySelector('select').onchange = e => {
-      if (e.target.value === '+') return addTarget(c)
-      c.to = e.target.value
-      markDirty()
-      renderChoices()
-    }
-    row.querySelector('.follow').onclick = () => follow(c.to)
-    row.querySelector('.detach').onclick = () => {
-      current.choices.splice(index, 1)
-      markDirty()
-      renderChoices()
-    }
-    container.append(row)
-  }
-}
+const writer = redaction({
+  targets: () => [...book.nodes.map(p => p.id === current.id ? current : p), ...pending.values()],
+  actName, create: addTarget, follow, resize: resizeFields,
+  help: () => ask('Écrire en Markdown',
+    '<p>Écris le récit et les choix dans le même texte. Laisse une ligne vide avant une liste de choix.</p>' +
+    '<pre>- **Attendre** au [[quai]].\n- *Partir* vers la [[gare]].</pre>' +
+    '<p>Un renvoi peut aussi se glisser dans une phrase. Tape <code>[[</code> ou touche <b>Renvoi</b>, puis cherche un titre ou un identifiant. Utilise les flèches et Entrée ou touche une suggestion.</p>' +
+    '<p>Une destination inconnue apparaît avec « À créer ». Ouvre-la depuis les liens sous le texte ou depuis le graphe.</p>' +
+    '<p>Sélectionne des mots pour les mettre en <b>gras</b> (Ctrl ou ⌘ + B) ou en <i>italique</i> (Ctrl ou ⌘ + I). Une ligne qui commence par <code>&gt; </code> est une citation.</p>' +
+    '<p>L’aperçu local affiche les titres de travail. Le PDF utilise les numéros imprimés.</p>', 'Compris', false)
+})
 
-$('add').onclick = () => {
-  current.choices.push({ label: '', to: '' })
-  markDirty()
-  renderChoices()
-  $('choices').lastElementChild.querySelector('input').focus()
-}
 function lock(value) {
   busy = value
   $('edit').inert = value
@@ -337,8 +315,8 @@ async function save() {
     return false
   }
   if (!current.title.trim()) { $('title').focus(); return fail('Donne un titre au paragraphe.') }
-  if (current.choices.some(c => !c.to)) return fail('Choisis la destination de chaque choix.')
-  const create = [...pending.values()].filter(n => current.choices.some(c => c.to === n.id))
+  const destinations = new Set(links(current))
+  const create = [...pending.values()].filter(n => destinations.has(n.id))
   const id = current.id || availableId(current.title)
   const active = document.activeElement
   lock(true)
@@ -352,7 +330,7 @@ async function save() {
     $('title').value = current.title
     $('saveInfo').textContent = 'Enregistré'
     $('saveInfo').classList.remove('error')
-    renderChoices()
+    writer.refresh()
     return true
   } catch (error) {
     return fail(errorText(error))
@@ -403,7 +381,7 @@ for (const button of document.querySelectorAll('.openPdf')) {
 $('new').onclick = () => edit()
 $('help').onclick = () => ask('Écrire depuis le graphe',
   '<p>Clique sur une carte pour écrire. Les pointillés indiquent un raccourci vers un passage déjà visible ou un passage à relier.</p>' +
-  '<p>Dans les choix, sélectionne une destination ou crée un passage. La flèche ouvre la suite. Le titre et le résumé servent à la rédaction et ne sont pas imprimés.</p>' +
+  '<p>Écris les choix directement en Markdown. Tape <code>[[</code> ou utilise Renvoi pour choisir ou créer un passage. Ouvre la suite depuis les liens sous le texte ou dans l’aperçu. Le titre et le résumé servent à la rédaction et ne sont pas imprimés.</p>' +
   '<p>Ctrl ou ⌘ + S enregistre sur cet ordinateur. Échap ou Graphe enregistre et revient à la carte. Pour quitter sans enregistrer, utilise Annuler les modifications.</p>' +
   '<p>Livre PDF affiche le livre complet. Depuis une fiche, la lecture démarre à la page du paragraphe.</p>' +
   '<p>Déplace le fond pour naviguer, utilise la molette pour zoomer et clique sur un état pour repérer les passages correspondants.</p>', 'Compris', false)

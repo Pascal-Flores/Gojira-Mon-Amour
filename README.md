@@ -17,11 +17,32 @@ Ouvrir [l’atelier local](http://127.0.0.1:4317) dans le navigateur. Garder le 
 
 - **Naviguer.** Le départ est au centre. Chaque couronne représente un choix supplémentaire sur le chemin le plus court. Déplacer le fond et zoomer à la molette. Les raccourcis « Rejoint » ouvrent le passage d’origine. Un clic sur un état met en évidence les passages correspondants.
 - **Écrire.** Cliquer sur une carte pour l’ouvrir en pleine page. Le titre de travail et le résumé sont réservés à l’éditeur. Seuls le texte et les choix sont imprimés. Les états disponibles sont Idée, Brouillon, À relire et Terminé.
-- **Relier.** Utiliser « Ajouter un choix », saisir le libellé et choisir une destination existante ou « Nouveau paragraphe ». La flèche ouvre la destination. Le bouton « + Paragraphe » crée une idée indépendante qui reste visible sur le graphe.
-- **Enregistrer.** Utiliser `Ctrl+S` ou `⌘+S`. La flèche d’un choix, « Graphe » et `Échap` enregistrent aussi avant de changer de vue. « Annuler les modifications » permet de revenir sans enregistrer. Une modification concurrente bloque l’écriture pour éviter d’écraser une autre version.
+- **Relier.** Écrire les choix directement dans le texte. Taper `[[` ou toucher **Renvoi** pour choisir ou créer un passage. Le bouton « + Paragraphe » du graphe crée une idée indépendante.
+- **Enregistrer.** Utiliser `Ctrl+S` ou `⌘+S`. Suivre un renvoi ou revenir au graphe enregistre aussi les modifications. `Échap` ferme d’abord les suggestions si elles sont ouvertes, sinon il ramène au graphe. « Annuler les modifications » permet de revenir sans enregistrer. Une modification concurrente bloque l’écriture pour éviter d’écraser une autre version.
 - **Organiser.** L’éditeur génère les identifiants, préserve les liens et range chaque passage dans l’acte choisi. Pour retirer une carte, détacher ses liens entrants puis l’archiver. Le départ reste dans le premier acte. Les archives sont conservées sous `livre/fr/archives/`, hors du livre.
 
 Les modifications sont locales, sans envoi automatique à GitHub. Après une modification externe, utiliser le menu « … » puis « Actualiser le graphe ». L’éditeur accepte les résumés seuls et les destinations à créer pendant la préparation. La vérification avant impression demande du texte, des renvois résolus et au moins un passage dans chaque acte. Un passage rédigé est imprimé quel que soit son état.
+
+## Écrire les choix en Markdown
+
+Le récit et les choix partagent la même zone. Le seul signe propre au livre est `[[identifiant]]`. On peut le placer dans une phrase, après une condition ou dans une liste. Laisser une ligne vide avant la liste et indenter la suite d’une puce de deux espaces.
+
+```markdown
+> Un seul essai.
+
+- **Pile** — rendez-vous au [[exemple]].
+- **Face** — si vous voulez *continuer*,
+  rendez-vous au [[suite]].
+
+Pour recommencer, retournez au [[ouverture]].
+```
+
+- **Mise en forme** — sélectionner du texte puis utiliser la barre pour le gras, l’italique, les listes et les citations. Les raccourcis `Ctrl+B` et `Ctrl+I` fonctionnent aussi avec `⌘` sur Mac.
+- **Destinations** — après `[[`, chercher un titre ou un identifiant. Toucher une suggestion ou la choisir avec les flèches et Entrée. L’éditeur insère le renvoi complet. Une nouvelle destination sera créée à l’enregistrement si son renvoi figure toujours dans le texte.
+- **Brouillons** — on peut saisir directement `[[quai]]` même si ce passage n’existe pas encore. Le lien « À créer » sous le texte ou sa carte dans le graphe permet de le rédiger. Un avertissement signale les renvois mal formés sans bloquer la sauvegarde.
+- **Aperçu** — relire la mise en forme du passage en cours, même avant l’enregistrement et hors connexion. Les renvois affichent les titres de travail et ouvrent les destinations. **Écrire** ramène au Markdown. Pour vérifier les numéros imprimés et la pagination, utiliser **Livre PDF**.
+
+Après la mise à jour de l’ancien éditeur, relancer `npm ci` pour installer le moteur d’aperçu local, puis `npm run editor`. Les fichiers existants restent compatibles.
 
 ## Lire le PDF dans l’éditeur
 
@@ -66,7 +87,7 @@ Pour relier un livre plus épais en cahiers de 16 pages, remplacer `booklet` par
 
 ## Format des sources
 
-L’éditeur gère automatiquement les fichiers dans [livre/fr](livre/fr). Un paragraphe contient un identifiant stable et, facultativement, un titre de travail (`title`), un résumé (`summary`) et un état (`status` valant `idea`, `draft`, `review` ou `done`). Une liste finale de choix se compose de lignes `- Libellé [[destination]]`. Une transition seule peut aussi être rédigée sans puce. Les renvois intégrés au milieu du récit restent dans le texte.
+L’éditeur gère automatiquement les fichiers dans [livre/fr](livre/fr). Un paragraphe contient un identifiant stable et, facultativement, un titre de travail (`title`), un résumé (`summary`) et un état (`status` valant `idea`, `draft`, `review` ou `done`). Le corps du fichier contient tout le Markdown du passage, choix compris. Le graphe représente une seule liaison par destination, même si plusieurs choix y mènent.
 
 Pour travailler manuellement, créer un fichier Markdown par paragraphe dans un dossier d’acte. Les sous-dossiers sont acceptés. Par exemple, pour insérer un paragraphe entre l’ouverture et la suite, créer `livre/fr/acte-1/03-bouquet.md`.
 

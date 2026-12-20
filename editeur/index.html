@@ -39,6 +39,10 @@
 <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
 <symbol id="external" viewBox="0 0 24 24"><path d="M12 5H4v15h15v-8M10 14 21 3m-7 0h7v7"/></symbol>
 <symbol id="refreshIcon" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 7M20 4v7h-7"/></symbol>
+<symbol id="listIcon" viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12"/><path stroke-width="3" d="M3 5h.1M3 12h.1M3 19h.1"/></symbol>
+<symbol id="quoteIcon" viewBox="0 0 24 24"><path d="M10 6H4v7h5c0 3-2 5-5 5M21 6h-6v7h5c0 3-2 5-5 5"/></symbol>
+<symbol id="linkIcon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
 </defs></svg>
 <section id="map">
 <header class="bar">
@@ -84,11 +88,27 @@
 <input id="title" placeholder="Titre de travail" maxlength="95" autocomplete="off">
 <label for="summary" class="sr">Résumé</label><textarea rows="1" id="summary" placeholder="Résumer le passage en une phrase…" maxlength="1600"></textarea>
 <div class="rule"><svg class="flower"><use href="#fleur"/></svg></div>
-<label for="body" class="sr">Texte du paragraphe</label><textarea rows="5" spellcheck="true" id="body" placeholder="Écris ton paragraphe ici…"></textarea>
-<section class="out">
-<div class="line"><h2>Choix</h2><button class="tint" id="add"><svg><use href="#plus"/></svg>Ajouter un choix</button></div>
-<div id="choices"></div>
-</section>
+<div id="markdownBar" role="group" aria-label="Mise en forme Markdown">
+  <button class="icon" data-mark="**" title="Gras (Ctrl ou ⌘ + B)" aria-label="Gras"><strong>G</strong></button>
+  <button class="icon" data-mark="*" title="Italique (Ctrl ou ⌘ + I)" aria-label="Italique"><em>I</em></button>
+  <button class="icon" data-mark="- " title="Liste de choix" aria-label="Liste de choix"><svg><use href="#listIcon"/></svg></button>
+  <button class="icon" data-mark="> " title="Citation" aria-label="Citation"><svg><use href="#quoteIcon"/></svg></button>
+  <button id="insertRef" title="Relier un passage avec [[…]]"><svg><use href="#linkIcon"/></svg>Renvoi</button>
+  <div class="spacer"></div>
+  <button id="readMode" aria-pressed="false" aria-controls="reading" title="Aperçu du paragraphe"><svg><use href="#eye"/></svg><span>Aperçu</span></button>
+  <button class="icon" id="syntax" aria-label="Aide Markdown" title="Aide Markdown">?</button>
+</div>
+<div id="writer">
+  <label for="body" class="sr">Texte et choix en Markdown</label>
+  <textarea class="prose" rows="5" spellcheck="true" id="body" aria-autocomplete="list" aria-controls="suggestions" aria-describedby="hint"
+    placeholder="Écris ton paragraphe et tes choix ici…"></textarea>
+  <div class="prose" aria-hidden="true" id="measure"></div>
+  <div id="suggestions" role="listbox" aria-label="Destinations" class="pop" hidden></div>
+</div>
+<div id="reading" class="prose" hidden></div>
+<p id="hint">Tape <code>[[</code> pour relier un passage. <span>Exemple</span> <code>- **Partir** au [[quai]].</code></p>
+<button id="syntaxError" hidden></button>
+<nav id="outgoing" aria-label="Passages liés" hidden></nav>
 <div class="bottom"><button class="link" id="cancel">Annuler les modifications</button><button class="link" id="remove">Archiver le paragraphe</button></div>
 </main>
 </section>
@@ -133,5 +153,6 @@
 </dialog>
 <dialog id="dialog"><form method="dialog"><h2 id="modalTitle"></h2><div id="modalBody"></div><div class="line"><button value="cancel" id="no" formnovalidate>Annuler</button><button class="solid" id="yes" value="yes">Confirmer</button></div></form></dialog>
 <div id="notice" role="status" hidden></div>
+<script src="/markdown-it.js"></script>
 <script type="module" src="/app.js"></script>
 </body></html>

@@ -6,7 +6,10 @@ import { previewService } from './compilation.js'
 import { readBook, updateBook } from './manuscrit.js'
 
 const here = import.meta.url
-const assets = new Set(['/index.html', '/style.css', '/app.js', '/apercu.js', '/modele.js', '/radial.js'])
+const assets = new Map(['index.html', 'style.css', 'app.js', 'apercu.js', 'modele.js', 'radial.js', 'markdown.js', 'redaction.js']
+  .map(name => ['/' + name, new URL(name, here)]))
+assets.set('/src/renvois.js', new URL('../src/renvois.js', here))
+assets.set('/markdown-it.js', new URL('../node_modules/markdown-it/dist/markdown-it.min.js', here))
 const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html' }
 
 export function editorServer(root = fileURLToPath(new URL('../livre/fr/', here))) {
@@ -24,7 +27,7 @@ export function editorServer(root = fileURLToPath(new URL('../livre/fr/', here))
       const path = req.url === '/' ? '/index.html' : req.url
       if (req.method === 'GET' && assets.has(path)) {
         res.setHeader('Content-Type', types[extname(path)] + '; charset=utf-8')
-        return res.end(readFileSync(new URL('.' + path, here)))
+        return res.end(readFileSync(assets.get(path)))
       }
       if (req.method === 'GET' && path.startsWith('/pdf/')) return await preview.serve(path, res)
       if (path !== '/livre' && path !== '/compilation') return fail(404, 'Page inconnue.')

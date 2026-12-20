@@ -9,7 +9,7 @@ const run = promisify(execFile)
 const files = { poche: 'gojira-mon-amour', livret: 'gojira-mon-amour-livret' }
 const stages = ['check', 'pandoc', 'pocket', 'booklet']
 const buildInputs = [
-  'src/build.js', 'src/livre.js', 'latex/livre.tex', 'latex/gojira-mon-amour-livret.tex',
+  'src/build.js', 'src/livre.js', 'src/renvois.js', 'latex/livre.tex', 'latex/gojira-mon-amour-livret.tex',
   'latex/fonts/EBGaramond12-Regular.otf', 'latex/fonts/EBGaramond12-Italic.otf',
   'latex/fonts/EBGaramond08-Regular.otf'
 ]

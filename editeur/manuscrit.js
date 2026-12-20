@@ -3,7 +3,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, renameSync, unlinkSync,
 import { basename, dirname, join } from 'node:path'
 import yaml from 'js-yaml'
 import { files, sourceParagraph, validId } from '../src/livre.js'
-import { displayTitle, joinText, links, splitText, statuses } from './modele.js'
+import { displayTitle, links, statuses } from './modele.js'
 
 function check(condition, message, status = 400) {
   if (!condition) throw Object.assign(new Error(message), { status })
@@ -35,9 +35,9 @@ function scan(root) {
         id, act, title: String(meta.title || displayTitle(id)),
         summary: String(meta.summary ?? ''),
         status: Object.hasOwn(statuses, meta.status) ? meta.status : (content ? 'draft' : 'idea'),
-        ...splitText(content)
+        body: content
       }
-      records.set(id, { path, raw, meta, content, data })
+      records.set(id, { path, raw, meta, data })
     }
   }
   check(records.has(start), 'Le paragraphe de départ est absent.')
@@ -57,18 +57,14 @@ function validate(p, book) {
   check(typeof p.title === 'string' && p.title.trim() && !/[\r\n]/.test(p.title), 'Ajoute un titre.')
   check(typeof p.summary === 'string' && typeof p.body === 'string', 'Texte invalide.')
   check(typeof p.status === 'string' && Object.hasOwn(statuses, p.status), 'État inconnu.')
-  check(Array.isArray(p.choices), 'Liste de choix invalide.')
-  for (const c of p.choices) {
-    check(typeof c?.label === 'string' && !/[\r\n]|\[\[/.test(c.label), 'Libellé de choix invalide.')
-    check(typeof c.to === 'string' && validId.test(c.to), 'Choisis une destination.')
-    check(/^[.!?…]?$/.test(c.suffix ?? ''), 'Ponctuation invalide.')
-  }
+  // Un onglet ouvert avant la mise à jour pourrait sinon écraser la liste finale.
+  check(!p.choices?.length, 'Ancienne version de l’éditeur. Copie tes modifications puis recharge la page.', 409)
 }
 
 function serialize(previous, p) {
   const { id, title, status, summary } = p
   const meta = { ...previous?.meta, id, title: title.trim(), status, summary: summary.trim() }
-  const content = previous && joinText(previous.data) === joinText(p) ? previous.content : joinText(p)
+  const content = p.body.replace(/\r\n/g, '\n')
   const result = '---\n' + yaml.dump(meta, { lineWidth: -1 }) + '---\n' + (content ? '\n' + content + '\n' : '')
   return previous?.raw.includes('\r\n') ? result.replaceAll('\n', '\r\n') : result
 }

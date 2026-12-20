@@ -38,6 +38,7 @@ function fixture(t) {
   const write = (file, raw) => writeFileSync(join(dir, file), raw)
   write('src/build.js', compiler)
   write('src/livre.js', '')
+  write('src/renvois.js', '')
   write('latex/livre.tex', '')
   write('latex/gojira-mon-amour-livret.tex', '')
   write('latex/fonts/EBGaramond12-Regular.otf', '')
